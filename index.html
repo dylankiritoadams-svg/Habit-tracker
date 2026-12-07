@@ -260,6 +260,27 @@ dialog.editor{width:min(980px,calc(100% - 16px));max-height:calc(100% - 16px);pa
   #edCanvas{max-height:62vh}
 }
 
+/* ---------- events ---------- */
+main a{color:var(--accent);font-weight:600}
+.evlist{display:flex;flex-direction:column;margin-top:4px}
+.evrow{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.evrow:last-child{border-bottom:0}
+.evcheck{width:44px;height:44px;flex:none;border:0;background:transparent;padding:0;margin:-4px 0 -4px -8px;display:flex;align-items:center;justify-content:center}
+.evcheck span{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--c);display:flex;align-items:center;justify-content:center;color:var(--on)}
+.evrow.done .evcheck span{background:var(--c)}
+.evbody{flex:1;min-width:0;padding-top:4px}
+.evtitle{font-weight:700;font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.evrow.done .evtitle{text-decoration:line-through;color:var(--muted)}
+.evnotes{margin:4px 0 0;font-size:13px;line-height:18px;white-space:pre-wrap}
+.evsub{margin:12px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.evcard{flex:1 1 100%;min-width:0}
+.cev{display:block;font-size:11px;line-height:15px;padding:1px 5px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--ink)}
+.cev::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);display:inline-block;margin-right:4px;vertical-align:1px}
+.cev.done{text-decoration:line-through;color:var(--muted)}
+.evcount{align-self:flex-start;font-size:10px;line-height:14px;font-weight:800;padding:0 5px;border-radius:7px;background:var(--accent);color:var(--on-accent)}
+@media (max-width:899px){.cev{display:none}.evcard{order:-2}}
+@media (min-width:900px){.evcount{display:none}}
+
 /* ---------- sync ---------- */
 details.setup{margin:4px 0 0;background:var(--cell);border-radius:14px;padding:10px 14px}
 details.setup summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px;display:flex;align-items:center}
@@ -680,7 +701,7 @@ function viewToday(){
     ? `<div class="circles">${habits.map(circleHtml).join('')}</div>`
     : `<div class="card muted">${paused.length ? 'All your habits are paused.' : 'No habits yet.'} <button type="button" class="textbtn" data-view="manage">${paused.length ? 'Manage habits' : 'Add one in Manage'}</button></div>`;
   if(paused.length && habits.length) h += `<p class="pausedline">Paused: ${paused.map(x => esc(x.name)).join(', ')} · <button type="button" class="textbtn sm" data-view="manage">Manage</button></p>`;
-  h += `</section><div class="row2">${weekCard()}${logCard()}${photoCard()}</div>`;
+  h += `</section><div class="row2">${todayEventsCard()}${weekCard()}${logCard()}${photoCard()}</div>`;
   return h;
 }
 
@@ -864,6 +885,96 @@ function openPage(id){
   </form>`);
 }
 
+/* ---------- Events ---------- */
+// Events live in state.plans (older plans were just {id, date, text}). Each can have times, notes, a web link
+// and a linked habit: marking a linked event done logs its time on that habit for the event's day.
+const evTitle = e => e.title || e.text || 'Untitled';
+const eventsOn = d => state.plans.filter(e => e.date === d)
+  .sort((a, b) => (a.start || '').localeCompare(b.start || '') || evTitle(a).localeCompare(evTitle(b)));
+const evHabit = e => e.habit ? state.habits.find(x => x.id === e.habit) : null;
+function evMinutes(e){
+  if(e.start && e.end){
+    const [h1, m1] = e.start.split(':').map(Number), [h2, m2] = e.end.split(':').map(Number);
+    let m = (h2 * 60 + m2) - (h1 * 60 + m1); if(m <= 0) m += 1440;      // ends after midnight
+    return m;
+  }
+  const h = evHabit(e); return h ? tapOf(h) : 0;
+}
+const evTime = e => e.start ? (e.end ? `${e.start}–${e.end}` : e.start) : 'Any time';
+const evColor = e => { const h = evHabit(e); return h ? {c:hc(h).c, on:hc(h).on} : {c:P().vars.accent, on:P().vars['on-accent']}; };
+function setEventDone(e, done){
+  if(!!e.done === done) return;
+  const h = evHabit(e);
+  if(done){
+    e.done = true;
+    if(h){
+      const m = evMinutes(e), L = state.logs[h.id] = state.logs[h.id] || {};
+      e.loggedNew = !(e.date in L);
+      L[e.date] = Math.round(((L[e.date] || 0) + m) * 10) / 10;
+      e.logged = m; e.loggedHabit = h.id;
+    }
+  }else{
+    e.done = false;
+    const L = e.loggedHabit && state.logs[e.loggedHabit];
+    if(L && e.logged != null && e.date in L){
+      const left = Math.round(((L[e.date] || 0) - e.logged) * 10) / 10;
+      if(left <= 0 && e.loggedNew) delete L[e.date]; else L[e.date] = Math.max(0, left);
+    }
+    delete e.logged; delete e.loggedNew; delete e.loggedHabit;
+  }
+}
+function eventRow(e, withDate){
+  const h = evHabit(e), col = evColor(e), link = safeUrl(e.url);
+  const bits = [withDate ? parse(e.date).toLocaleDateString(LOCALE, {weekday:'short', day:'numeric', month:'short'}) : '', evTime(e)];
+  if(h) bits.push(`<span style="color:${col.c};font-weight:700">${esc(h.name)}</span> ${e.done && e.logged ? '+' + fmtMin(e.logged) + ' logged' : fmtMin(evMinutes(e))}`);
+  if(link) bits.push(`<a href="${esc(link)}" target="_blank" rel="noopener">Open link</a>`);
+  return `<div class="evrow${e.done ? ' done' : ''}">
+    <button type="button" class="evcheck" data-act="evdone" data-id="${e.id}" aria-pressed="${!!e.done}" style="--c:${col.c};--on:${col.on}"
+      aria-label="${e.done ? 'Mark not done' : 'Mark done'}: ${esc(evTitle(e))}"><span>${e.done ? svg('check',14,3) : ''}</span></button>
+    <div class="evbody"><div class="evtitle">${esc(evTitle(e))}</div>
+      <div class="muted small">${bits.filter(Boolean).join(' · ')}</div>
+      ${e.notes ? `<p class="evnotes">${esc(e.notes)}</p>` : ''}</div>
+    <button type="button" class="textbtn sm" data-act="evedit" data-id="${e.id}" aria-label="Edit ${esc(evTitle(e))}">Edit</button>
+  </div>`;
+}
+function todayEventsCard(){
+  const t = todayStr(), today = eventsOn(t);
+  const soon = state.plans.filter(e => e.date > t && e.date <= addDays(t, 14) && !e.done)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || '')).slice(0, 3);
+  if(!today.length && !soon.length) return '';
+  return `<section class="card evcard" aria-labelledby="evHead">
+    <div class="sechead"><h2 id="evHead">${today.length ? "Today's plans" : 'Coming up'}</h2>
+      <button type="button" class="btn alt sm" data-act="evnew" data-date="${t}">+ Add event</button></div>
+    ${today.length ? `<div class="evlist">${today.map(e => eventRow(e)).join('')}</div>` : ''}
+    ${today.length && soon.length ? '<div class="evsub">Coming up</div>' : ''}
+    ${soon.length ? `<div class="evlist">${soon.map(e => eventRow(e, true)).join('')}</div>` : ''}
+  </section>`;
+}
+function openEvent(e){
+  const isNew = !e.id, linked = evHabit(e);
+  const habits = visibleHabits().slice();
+  if(linked && !habits.includes(linked)) habits.push(linked);
+  openDialog(`<form id="eventForm" data-id="${e.id || ''}">
+    <h2 id="dlgTitle">${isNew ? 'New event' : 'Edit event'}</h2>
+    <label class="field"><span>What</span><input name="title" value="${isNew ? '' : esc(evTitle(e))}" placeholder="e.g. Dinner with Sam" required maxlength="120"></label>
+    <div class="formrow" style="margin-bottom:12px;align-items:flex-end">
+      <label class="field" style="margin:0"><span>Date</span><input name="date" type="date" value="${e.date || ui.selDate || todayStr()}" required></label>
+      <label class="field" style="margin:0"><span>From (optional)</span><input name="start" type="time" value="${e.start || ''}"></label>
+      <label class="field" style="margin:0"><span>To (optional)</span><input name="end" type="time" value="${e.end || ''}"></label>
+    </div>
+    <label class="field"><span>Linked habit (optional)</span><select name="habit">
+      <option value="">None, just an event</option>
+      ${habits.map(h => `<option value="${h.id}"${e.habit === h.id ? ' selected' : ''}>${esc(h.name)}</option>`).join('')}</select></label>
+    <p class="muted small" style="margin:-6px 0 12px">Marking a linked event done logs its time on that habit (or the habit's usual tap if there are no times).</p>
+    <label class="field"><span>Web link (optional)</span><input name="url" type="url" value="${esc(e.url || '')}" placeholder="https://… tickets, a booking or a map" inputmode="url"></label>
+    <label class="field"><span>Notes (optional)</span><textarea name="notes" rows="3">${esc(e.notes || '')}</textarea></label>
+    <div class="formrow" style="justify-content:space-between">
+      ${isNew ? '<span></span>' : `<button type="button" class="textbtn danger" data-act="evdel" data-id="${e.id}">Delete event</button>`}
+      <span class="formrow"><button class="btn alt" type="button" data-act="closedlg">Cancel</button><button class="btn" type="submit">Save</button></span>
+    </div>
+  </form>`);
+}
+
 /* ---------- Calendar ---------- */
 function viewCal(){
   const first = parse(ui.calMonth), y = first.getFullYear(), mo = first.getMonth();
@@ -875,12 +986,14 @@ function viewCal(){
     const ds = fmt(new Date(y, mo, d));
     const done = state.habits.filter(x => doneOn(x,ds));
     const media = state.media.filter(x => x.date === ds);
-    const pl = state.plans.filter(p => p.date === ds).length, rest = restOn(ds);
+    const evs = eventsOn(ds), rest = restOn(ds), surf = P().vars.surface;
     cells += `<button type="button" class="cday${ds === t ? ' today' : ''}${ds === s ? ' sel' : ''}${rest ? ' rest' : ''}" data-act="day" data-date="${ds}"
-        aria-label="${parse(ds).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'})}${rest ? ', rest day' : ''}"${ds === s ? ' aria-pressed="true"' : ''}>
+        aria-label="${parse(ds).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'})}${rest ? ', rest day' : ''}${evs.length ? `, ${evs.length} event${evs.length === 1 ? '' : 's'}` : ''}"${ds === s ? ' aria-pressed="true"' : ''}>
       <span class="dn">${d}</span>
       <span class="cdots">${done.map(x => `<i style="background:${hc(x).c}"></i>`).join('')}${media.map(x => `<i class="sq" style="background:${mc(x.kind).c}"></i>`).join('')}</span>
-      ${rest ? '<span class="pl">Rest</span>' : ''}${pl ? `<span class="pl">${pl} planned</span>` : ''}
+      ${rest ? '<span class="pl">Rest</span>' : ''}
+      ${evs.slice(0, 2).map(e => { const col = evColor(e); return `<span class="cev${e.done ? ' done' : ''}" style="--c:${col.c};background:${mixHex(col.c, surf, 0.14)}">${e.start ? e.start + ' ' : ''}${esc(evTitle(e))}</span>`; }).join('')}
+      ${evs.length > 2 ? `<span class="pl">+${evs.length - 2} more</span>` : ''}${evs.length ? `<span class="evcount" aria-hidden="true">${evs.length}</span>` : ''}
     </button>`;
   }
   const doneList = state.habits.filter(x => doneOn(x,s));
@@ -890,20 +1003,20 @@ function viewCal(){
   const wk = weekStart(s), rest = restOn(s);
   const dayPhotos = state.photos.filter(x => x.added === s);
   const weekly = visibleHabits().filter(x => x.type === 'weekly');
-  const plans = state.plans.filter(q => q.date === s);
+  const evs = eventsOn(s);
   let p = `<section class="card">
     <div class="sechead"><h2>${parse(s).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>
       <button type="button" class="btn alt sm" data-act="restday" data-date="${s}" aria-pressed="${rest}">${rest ? 'Remove rest day' : 'Mark as rest day'}</button></div>
     ${rest ? '<p class="muted small" style="margin:6px 0 0">Rest day: streaks and targets skip this day.</p>' : ''}
     <h4>Done</h4>${(doneHtml + (dayPhotos.length ? `<div class="line">${svg('camera',16,2)} ${dayPhotos.length} photo${dayPhotos.length === 1 ? '' : 's'} added, ${dayPhotos.filter(x => x.edited).length} edited</div>` : '')) || '<div class="muted small">Nothing logged.</div>'}`;
   if(weekly.length) p += `<h4>That week</h4>` + weekly.map(x => `<div class="line"><i style="background:${hc(x).c}"></i>${esc(x.name)} <span class="muted">${inRange(x, wk, addDays(wk,6)).c} of ${x.target}</span></div>`).join('');
-  p += `<h4>Planned</h4>` + (plans.length
-    ? plans.map(q => `<div class="line">${esc(q.text)} <button type="button" class="textbtn sm danger" data-act="delplan" data-id="${q.id}">Remove</button></div>`).join('')
-    : '<div class="muted small">Nothing planned.</div>');
+  p += `<div class="sechead" style="margin-top:14px"><h4 style="margin:0">Events</h4>
+      <button type="button" class="btn alt sm" data-act="evnew" data-date="${s}">+ Add event</button></div>`
+    + (evs.length ? `<div class="evlist">${evs.map(e => eventRow(e)).join('')}</div>` : '<div class="muted small" style="margin-top:6px">Nothing planned.</div>');
   p += `<form id="planForm" class="formrow" style="margin-top:10px">
-      <label class="vh" for="planText">Plan something for this day</label>
-      <input id="planText" name="text" placeholder="Plan something for this day" required maxlength="120" style="flex:1;min-width:160px">
-      <button class="btn alt" type="submit">Add plan</button>
+      <label class="vh" for="planText">Quick add an event</label>
+      <input id="planText" name="text" placeholder="Quick add, e.g. Drinks with Alex" required maxlength="120" style="flex:1;min-width:160px">
+      <button class="btn alt" type="submit">Add</button>
     </form></section>`;
   return `<div class="pagehead"><h1>Calendar</h1></div>
     <section class="card calnav">
@@ -912,7 +1025,7 @@ function viewCal(){
       <button type="button" class="iconbtn" data-act="nextm" aria-label="Next month">${svg('right',20,2.2)}</button>
     </section>
     <div class="cgrid">${DAY_SHORT.map(w => `<div class="cwd">${w}</div>`).join('')}${cells}</div>
-    <div class="muted small">Circles are habits done. Squares are albums, movies and books logged.</div>
+    <div class="muted small">Circles are habits done. Squares are albums, movies and books logged. Labels are events: pick a day to add one.</div>
     ${p}`;
 }
 
@@ -2049,6 +2162,20 @@ document.addEventListener('click', e => {
     case 'day': ui.selDate = el.dataset.date; break;
     case 'prevm': case 'nextm': { const d = parse(ui.calMonth); d.setMonth(d.getMonth() + (act === 'nextm' ? 1 : -1)); ui.calMonth = fmt(d); break; }
     case 'delplan': withUndo('Plan removed', () => { state.plans = state.plans.filter(p => p.id !== id); }); break;
+    case 'evnew': openEvent({date:el.dataset.date || ui.selDate || t}); return;
+    case 'evedit': { const e = state.plans.find(x => x.id === id); if(e) openEvent(e); return; }
+    case 'evdone': {
+      const e = state.plans.find(x => x.id === id); if(!e) break;
+      const h = evHabit(e), on = !e.done;
+      withUndo(on ? (h ? `Done: logged ${fmtMin(evMinutes(e))} on ${h.name}` : `Done: ${evTitle(e)}`) : `"${evTitle(e)}" marked not done`, () => setEventDone(e, on));
+      break;
+    }
+    case 'evdel': {
+      const e = state.plans.find(x => x.id === id); if(!e) return;
+      closeDialog();
+      withUndo(`Deleted "${evTitle(e)}"`, () => { state.plans = state.plans.filter(x => x !== e); });
+      break;
+    }
     case 'period': ui.period = el.dataset.p; ui.offset = 0; break;
     case 'navp': ui.offset--; break;
     case 'navn': ui.offset++; break;
@@ -2265,8 +2392,25 @@ document.addEventListener('submit', e => {
     closeDialog();
     if(setWatched(s, n)) return;
   }else if(f.id === 'planForm'){
-    const text = f.elements.text.value.trim(); if(!text) return;
-    state.plans.push({id:uid(), date:ui.selDate, text}); save();
+    const title = f.elements.text.value.trim(); if(!title) return;
+    withUndo(`Added "${title}"`, () => { state.plans.push({id:uid(), date:ui.selDate, title, done:false}); });
+  }else if(f.id === 'eventForm'){
+    const title = f.elements.title.value.trim(); if(!title) return;
+    const url = f.elements.url.value.trim();
+    if(url && !safeUrl(url)){ showToast('Links need to start with https://', false); return; }
+    const vals = {title, date:f.elements.date.value || t, start:f.elements.start.value || '', end:f.elements.start.value ? (f.elements.end.value || '') : '',
+                  habit:f.elements.habit.value || '', url, notes:f.elements.notes.value.trim()};
+    const existing = f.dataset.id && state.plans.find(x => x.id === f.dataset.id);
+    withUndo(existing ? `Saved "${title}"` : `Added "${title}"`, () => {
+      if(existing){
+        const wasDone = !!existing.done;
+        if(wasDone) setEventDone(existing, false);              // re-log with the new time, day or habit
+        Object.assign(existing, vals); delete existing.text;
+        if(wasDone) setEventDone(existing, true);
+      }else state.plans.push(Object.assign({id:uid(), done:false}, vals));
+    });
+    ui.selDate = vals.date; ui.calMonth = vals.date.slice(0, 8) + '01';
+    closeDialog();
   }
   render();
 });
