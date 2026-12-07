@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17436B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Habits</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="themeFont" rel="stylesheet" href="">
+<style>
+:root{--bg:#DAE7F2;--surface:#fff;--ink:#0E2436;--muted:#465F73;--hdr:#17436B;--hdrsub:#C4DCEF;--accent:#0E7469;--accent-tint:#E7F1F0;--on-accent:#fff;--chip:#3D6283;--line:#E7E9EB;--cell:#F3F4F5;--shadow:#C9D2DA;--danger:#B3261E;--switch-off:#465F73;--knob-off:#fff;--knob-on:#fff;--star:#A35F00;
+  --font-body:system-ui;--font-display:system-ui;--dw:800;--nw:700;--circle:140px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--font-body),system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;margin:0}
+button:disabled{cursor:default}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{width:100%;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:13px;line-height:18px}
+.eyebrow{font-size:11px;line-height:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+
+/* ---------- shell ---------- */
+.app{display:flex;min-height:100vh;min-height:100dvh}
+.side{display:none}
+.main{flex:1;min-width:0;padding:0 20px calc(96px + env(safe-area-inset-bottom))}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding:8px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.tabbtn{height:52px;border:0;border-radius:14px;background:transparent;color:var(--muted);font-size:11px;line-height:14px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.tabbtn.sel{background:var(--accent-tint);color:var(--accent);font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--hdr);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.brandname{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:20px;line-height:24px}
+.serif .brandname{font-size:24px}
+.sidenav{display:flex;flex-direction:column;gap:4px}
+.navbtn{height:44px;border:0;border-radius:12px;padding:0 12px;background:transparent;color:var(--muted);font-size:14px;line-height:18px;font-weight:500;display:flex;align-items:center;gap:12px;text-align:left}
+.navbtn:hover{background:var(--cell)}
+.navbtn.sel{background:var(--accent-tint);color:var(--accent);font-weight:700}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.themecard{background:var(--cell);border-radius:16px;padding:14px 12px 12px}
+.themecard .eyebrow,.themename{padding:0 4px}
+.themename{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:16px;line-height:22px;margin-top:2px}
+.serif .themename{font-size:19px}
+.themedots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:14px}
+.td{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tdot{width:16px;height:16px;border-radius:50%;display:block;box-shadow:0 0 0 1px var(--line)}
+.td.now .tdot{box-shadow:0 0 0 2px var(--cell),0 0 0 4px var(--accent)}
+.tl{font-size:11px;line-height:12px;font-weight:600;color:var(--muted)}
+.td.now .tl{font-weight:800;color:var(--accent)}
+.switchrow{height:44px;border:0;border-radius:12px;padding:0 12px;background:transparent;color:var(--ink);font-size:14px;line-height:18px;font-weight:600;display:flex;align-items:center;justify-content:space-between;width:100%}
+.switchrow:hover{background:var(--cell)}
+.sw-label{display:flex;align-items:center;gap:10px}
+.switch{width:40px;height:24px;border-radius:12px;background:var(--switch-off);position:relative;flex:none;display:block}
+.switch span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--knob-off);transition:left .15s;display:block}
+.switch.on{background:var(--accent)}
+.switch.on span{left:19px;background:var(--knob-on)}
+
+/* ---------- headers ---------- */
+.banner{background:var(--hdr);color:#fff;margin:0 -20px;padding:calc(26px + env(safe-area-inset-top)) 24px 22px;border-radius:0 0 28px 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.banner .wd{font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--hdrsub)}
+.banner h1{margin:4px 0 0;font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--dw);font-size:34px;line-height:38px;letter-spacing:-.015em}
+.serif .banner h1{font-size:38px;line-height:42px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--chip);font-size:13px;line-height:18px;font-weight:600;border:1.5px solid transparent}
+.chipbtn{min-height:36px;color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+.chipbtn[aria-pressed="true"]{background:#fff;color:var(--hdr);border-color:#fff}
+.pagehead{padding-top:calc(24px + env(safe-area-inset-top))}
+.pagehead h1{margin:0;font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--dw);font-size:30px;line-height:36px;letter-spacing:-.01em}
+.serif .pagehead h1{font-size:36px;line-height:40px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.sechead h2,.card h2,.card h3{margin:0;font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:16px;line-height:22px}
+.card h3{font-size:14px;margin-top:16px}
+.serif .sechead h2,.serif .card h2{font-size:20px}
+.hint{margin:0;font-size:12px;line-height:16px;color:var(--muted)}
+
+/* ---------- circles ---------- */
+.habits{display:flex;flex-direction:column;gap:14px}
+.circles{display:grid;grid-template-columns:repeat(2,var(--circle));gap:14px 24px;justify-content:center}
+.circle{width:var(--circle);height:var(--circle);border-radius:50%;border:0;padding:8px;display:flex;background:var(--ring);color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}
+.circle:active{transform:scale(.96)}
+.circle .in{flex:1;min-width:0;border-radius:50%;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 12px}
+.circle.done{padding:0;background:var(--c);color:var(--on);box-shadow:0 10px 22px var(--glow)}
+.circle.done .in{background:transparent}
+.cn{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:17px;line-height:20px;margin-top:4px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.serif .cn{font-size:21px;line-height:22px}
+.ct{font-size:13px;line-height:16px;margin-top:3px;font-weight:600;color:var(--muted)}
+.cs{font-size:11px;line-height:14px;margin-top:2px;font-weight:700;color:var(--c)}
+.cst{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:14px;font-weight:800;margin-top:3px;color:var(--c)}
+.circle.done .ct,.circle.done .cs,.circle.done .cst{color:var(--on)}
+.circle.done .cs{font-weight:500}
+.pausedline{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border-radius:20px;padding:16px 18px;box-shadow:0 1px 2px var(--shadow)}
+.row2{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.weekcard{flex:999 1 440px;min-width:0}
+.logcard{flex:1 1 320px;min-width:0;padding:14px 14px 4px 16px}
+.photocard{flex:1 1 100%;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.tile{border-radius:14px;padding:10px 2px 12px;background:var(--cell);border:2px solid var(--cell);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.tile .tw{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.tile .tn{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:20px;line-height:24px}
+.tile.today{background:var(--accent-tint);border-color:var(--accent)}
+.tile.today .tw,.tile.today .tn{color:var(--accent)}
+.tile.future{background:var(--surface);border:2px dashed var(--line)}
+.tile.future .tn{color:var(--muted)}
+.tdots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-top:6px;min-height:12px;max-width:44px;color:var(--muted)}
+.tdots i{width:8px;height:8px;border-radius:50%;display:block}
+.tdots i.sq{border-radius:2px}
+
+.logrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.logrow:last-of-type{border-bottom:0}
+.ltile{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.ltile img{width:100%;height:100%;object-fit:cover;display:block}
+.lmain{flex:1;min-width:0;border:0;background:transparent;padding:4px 0;text-align:left;display:flex;flex-direction:column;color:var(--ink)}
+.ltitle{font-size:15px;line-height:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltitle.empty{color:var(--muted);font-weight:500}
+.ldate{font-size:12px;line-height:16px;color:var(--muted);font-weight:500;flex:none}
+.addbtn{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--accent-tint);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.history{padding:0 0 10px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.entry{display:flex;gap:12px;align-items:flex-start}
+.entry .body{flex:1;min-width:0}
+.hrow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.hrow strong{min-width:0}
+.review{white-space:pre-wrap;margin:4px 0 0;font-size:14px;line-height:20px}
+.actions{display:flex;flex-wrap:wrap;gap:0 4px;margin-top:2px}
+.thumb{width:44px;height:66px;border-radius:8px;object-fit:cover;flex:none;background:var(--cell);display:flex;align-items:center;justify-content:center;color:var(--muted);overflow:hidden}
+.thumb.square{height:44px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rating{letter-spacing:1px;font-size:13px;line-height:16px;white-space:nowrap}
+.rating .on{color:var(--star)}
+.rating .off{color:var(--muted)}
+.calc{margin-top:10px;background:var(--cell);border-radius:14px;padding:10px 12px}
+.calchead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.seg.mini{gap:4px}
+.seg.mini button{min-height:36px;padding:0 10px;font-size:12px;border-radius:10px;background:var(--surface)}
+.seg.mini button.sel{background:var(--accent);color:var(--on-accent)}
+.calcin{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.calcin input{width:90px}
+.calcres{margin:8px 0 0;font-size:14px;line-height:20px}
+.lookup{display:flex;gap:12px;align-items:center;margin-top:10px}
+.progress{height:6px;border-radius:3px;background:var(--cell);overflow:hidden;margin-top:6px}
+.progress span{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+/* ---------- controls ---------- */
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--accent);color:var(--on-accent);font-weight:700;white-space:nowrap}
+.btn.alt{background:var(--accent-tint);color:var(--accent)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.textbtn{border:0;background:transparent;color:var(--accent);font-weight:700;padding:10px 4px;min-height:44px}
+.textbtn.sm{font-size:13px;min-height:36px;padding:8px 4px}
+.textbtn.danger{color:var(--danger);font-weight:600}
+.formrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--cell);color:var(--muted);font-weight:600}
+.seg button.sel{background:var(--accent);color:var(--on-accent)}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:var(--cell);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+.iconbtn:disabled{opacity:.4}
+.listrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.listrow:last-child{border-bottom:0}
+.listrow .grow{flex:1 1 160px;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tag{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.bar{height:10px;background:var(--cell);border-radius:5px;overflow:hidden;margin:10px 0 6px}
+.bar span{display:block;height:100%;border-radius:5px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 10px 6px 6px;border-radius:999px;background:var(--cell)}
+.sw i{width:20px;height:20px;border-radius:50%;display:block}
+.sw.now{outline:2px solid var(--accent)}
+.streakline{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
+.streakline b{color:var(--ink)}
+
+/* ---------- heatmap ---------- */
+.heatwrap{overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.heat{display:grid;grid-template-rows:14px repeat(7,11px);grid-auto-columns:11px;gap:3px;width:max-content}
+.heat i{width:11px;height:11px;border-radius:3px;display:block}
+.heat i.f{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.heat span{font-size:11px;line-height:14px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:block}
+
+/* ---------- library ---------- */
+.stattiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--cell);border-radius:16px;padding:12px 14px;min-width:0}
+.stat b{display:block;font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--dw);font-size:28px;line-height:32px}
+.stat span{font-size:12px;line-height:16px;color:var(--muted);font-weight:600}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px;margin-top:10px}
+.cov{display:flex;flex-direction:column;gap:6px;min-width:0}
+.art{aspect-ratio:2/3;border-radius:10px;overflow:hidden;display:flex;align-items:flex-end;color:var(--ink)}
+.cov.album .art{aspect-ratio:1/1}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art .fallback{padding:8px;font-size:12px;line-height:15px;font-weight:700;overflow-wrap:anywhere}
+.cap{font-size:12px;line-height:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- calendar ---------- */
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calnav strong{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:18px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cwd{text-align:center;font-size:12px;color:var(--muted);padding:4px;font-weight:600}
+.cday{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:62px;padding:6px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px;min-width:0}
+.cday.blank{background:transparent;border:0}
+.cday.rest{background:var(--cell)}
+.cday.today .dn{color:var(--accent);font-weight:800}
+.cday.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.dn{font-size:13px;font-weight:600}
+.cdots{display:flex;flex-wrap:wrap;gap:3px}
+.cdots i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.cdots i.sq{border-radius:2px}
+.pl{font-size:10px;line-height:12px;color:var(--muted)}
+.line{display:flex;gap:10px;align-items:center;padding:4px 0;flex-wrap:wrap}
+.line i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.line i.sq{border-radius:2px}
+h4{margin:14px 0 6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- photos ---------- */
+.pring{width:var(--rs,120px);height:var(--rs,120px);border-radius:50%;padding:9px;display:flex;flex:none;background:conic-gradient(var(--ca) 0 var(--a), var(--track) var(--a) 360deg)}
+.pring>span{flex:1;border-radius:50%;background:var(--surface);padding:4px;display:flex}
+.pring>span>span{flex:1;border-radius:50%;padding:9px;display:flex;background:conic-gradient(var(--cb) 0 var(--b), var(--track) var(--b) 360deg)}
+.pring>span>span>span{flex:1;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pring b{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--dw);font-size:22px;line-height:24px}
+.pring small{font-size:11px;line-height:13px;color:var(--muted);font-weight:600}
+.photorow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.photorow .txt{flex:1 1 200px;min-width:0}
+.plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600;margin-top:6px}
+.plegend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+.idea{background:var(--cell);border-radius:14px;padding:10px 12px;margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.idea b{font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:17px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.pgrid.strip{grid-template-columns:repeat(6,minmax(0,132px))}
+.ph{position:relative;aspect-ratio:1/1;border:0;-webkit-tap-highlight-color:transparent;padding:0;border-radius:12px;overflow:hidden;background:var(--cell);display:block;width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .badge{position:absolute;left:6px;bottom:6px;background:var(--ink);color:var(--surface);font-size:11px;line-height:14px;font-weight:700;border-radius:999px;padding:3px 8px}
+.ph .badge.ok{background:var(--accent);color:var(--on-accent);padding:3px 5px;display:flex}
+.weekhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
+.weekhead strong{font-size:14px}
+dialog.editor{width:min(980px,calc(100% - 16px));max-height:calc(100% - 16px);padding:16px}
+.edhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.edhead h2{margin:0;flex:1}
+.edstage{background:var(--cell);border-radius:14px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:200px}
+#edCanvas{max-width:100%;max-height:48vh;display:block;border-radius:8px;touch-action:none;cursor:grab}
+.edtools{margin-top:12px}
+.slider{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--muted);min-height:36px}
+.slider input{width:100%;accent-color:var(--accent);min-height:28px;padding:0;border:0;background:transparent}
+.slider output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:var(--cell);color:var(--ink);font-weight:600}
+.chips2 button.sel{background:var(--accent);color:var(--on-accent)}
+.edfoot{margin-top:12px;justify-content:space-between}
+@media (min-width:900px){
+  .edbody{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .edtools{margin-top:0}
+  #edCanvas{max-height:62vh}
+}
+
+/* ---------- sync ---------- */
+details.setup{margin:4px 0 0;background:var(--cell);border-radius:14px;padding:10px 14px}
+details.setup summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px;display:flex;align-items:center}
+details.setup ol{margin:8px 0 4px;padding-left:20px;line-height:1.5}
+details.setup li{margin-bottom:6px}
+details.setup code{background:var(--surface);border-radius:6px;padding:1px 5px;font-size:12px}
+details.setup textarea{font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:6px}
+
+/* ---------- dialog and toast ---------- */
+dialog{border:0;border-radius:24px;padding:20px;background:var(--surface);color:var(--ink);width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,20,.5)}
+dialog h2{margin:0 0 14px;font-family:var(--font-display),system-ui,sans-serif;font-weight:var(--nw);font-size:20px;line-height:26px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field>span,.field>legend{font-size:13px;font-weight:600;color:var(--muted);padding:0}
+.stars{display:flex;align-items:center;gap:4px;border:0;padding:0;margin:0 0 12px}
+.starset{display:inline-flex;flex-direction:row-reverse}
+.starset input{position:absolute;opacity:0;width:1px;height:1px}
+.starset label{width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:28px;line-height:1;color:var(--muted)}
+.starset label::before{content:"\2606"}
+.starset input:checked ~ label::before,.starset label:hover::before,.starset label:hover ~ label::before{content:"\2605"}
+.starset input:checked ~ label,.starset label:hover,.starset label:hover ~ label{color:var(--star)}
+.starset input:focus-visible + label{outline:3px solid var(--accent);border-radius:8px}
+.dlgcover{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:30;background:var(--ink);color:var(--surface);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:18px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{padding:10px 0}
+.toast button{min-height:40px;border:0;border-radius:10px;padding:0 14px;background:transparent;color:var(--surface);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- phone only ---------- */
+@media (max-width:899px){
+  .vh-phone{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .habits .sechead{justify-content:center}
+  .hint{text-align:center}
+  .logcard{order:-1}
+  .tiles{gap:4px}
+  .tile{border-radius:12px}
+  .tile .tn{font-size:17px;line-height:22px}
+}
+@media (max-width:360px){:root{--circle:128px}}
+
+/* ---------- landscape: iPad and desktop ---------- */
+@media (min-width:900px){
+  :root{--circle:180px}
+  .side{display:flex;flex-direction:column;gap:24px;flex:none;width:232px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;padding:28px 16px 20px;background:var(--surface);border-right:1px solid var(--line)}
+  .tabbar{display:none}
+  .main{padding:28px 32px 40px}
+  .wrap{gap:24px}
+  .banner{margin:0;border-radius:28px;padding:26px 32px}
+  .banner h1{font-size:40px;line-height:46px}
+  .serif .banner h1{font-size:48px;line-height:52px}
+  .chip{font-size:14px;padding:8px 14px 8px 12px}
+  .pagehead{padding-top:4px}
+  .circles{grid-template-columns:repeat(auto-fit,minmax(var(--circle),1fr));justify-items:center;gap:24px}
+  .circle .in{padding:8px 14px}
+  .cn{font-size:18px;line-height:21px}
+  .serif .cn{font-size:22px;line-height:24px}
+  .ct{font-size:13px;line-height:17px}
+  .cs,.cst{font-size:12px;line-height:15px}
+  .card{border-radius:24px;padding:18px 20px 20px}
+  .logcard{padding:16px 16px 4px 20px}
+  .tiles{gap:8px}
+  .cday{min-height:84px}
+  .toast{bottom:28px}
+  .covers{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+}
+@media (min-width:1280px){
+  :root{--circle:200px}
+  .main{padding:32px 40px 40px}
+  .banner h1{font-size:46px;line-height:52px}
+  .serif .banner h1{font-size:54px;line-height:58px}
+  .cn{font-size:19px;line-height:22px}
+  .serif .cn{font-size:24px;line-height:26px}
+  .ct{font-size:14px;line-height:18px}
+}
+@media (prefers-reduced-motion:reduce){.circle,.switch span,.toast{transition:none}.circle:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main"><div class="wrap" id="main"></div></main>
+  <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+</div>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="addInput" accept="image/*" multiple hidden>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Theme data: seven weekday themes, each with a light and dark palette (generated from the design canvas). */
+const DATA = {"themes":[{"key":"Mon","name":"Ocean","day":"Monday","fontHref":"https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap","display":"'Manrope'","body":"'Manrope'","dw":800,"nw":700,"serif":false,"light":{"vars":{"bg":"#DAE7F2","surface":"#FFFFFF","ink":"#0E2436","muted":"#465F73","hdr":"#17436B","hdrsub":"#C4DCEF","accent":"#0E7469","accent-tint":"#E2EEED","on-accent":"#FFFFFF","chip":"#3C6183","line":"#E7E9EB","cell":"#F3F4F5","shadow":"#C6D4DF","danger":"#B3261E","switch-off":"#465F73","knob-off":"#FFFFFF","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#99A7B2"},"habits":[{"c":"#0E7469","tint":"#E2EEED","track":"#B7D5D2","on":"#FFFFFF","glow":"#9DC4C9"},{"c":"#B04E0E","tint":"#F6EAE2","track":"#E7CAB7","on":"#FFFFFF","glow":"#CDB9AE"},{"c":"#4250C4","tint":"#E8EAF8","track":"#C6CAED","on":"#FFFFFF","glow":"#ACBAE4"},{"c":"#B0386A","tint":"#F6E7ED","track":"#E7C3D2","on":"#FFFFFF","glow":"#CDB2C9"},{"c":"#4D6B12","tint":"#EAEDE3","track":"#CAD3B8","on":"#FFFFFF","glow":"#B0C2AF"},{"c":"#7A3FA8","tint":"#EFE8F5","track":"#D7C5E5","on":"#FFFFFF","glow":"#BDB5DC"}],"media":[{"c":"#4250C4","tile":"#E8EAF8"},{"c":"#B04E0E","tile":"#F6EAE2"},{"c":"#0E7469","tile":"#E2EEED"},{"c":"#7A3FA8","tile":"#EFE8F5"}]},"dark":{"vars":{"bg":"#19232C","surface":"#27323D","ink":"#EEF2F6","muted":"#B1BDC9","hdr":"#17436B","hdrsub":"#C4DCEF","accent":"#92F2E7","accent-tint":"#354B53","on-accent":"#12141C","chip":"#3C6183","line":"#3B4550","cell":"#313C46","shadow":"#0C1216","danger":"#FFB4AB","switch-off":"#B1BDC9","knob-off":"#27323D","knob-on":"#12141C","star":"#F4C04E","star-empty":"#737E8A"},"habits":[{"c":"#5DF3E3","tint":"#2E4B53","track":"#376C6F","on":"#12141C","glow":"#285154"},{"c":"#FA9757","tint":"#423F40","track":"#665045","on":"#12141C","glow":"#4A3D35"},{"c":"#A7AEE7","tint":"#384253","track":"#4D5770","on":"#12141C","glow":"#384255"},{"c":"#E297B6","tint":"#3F3F4D","track":"#5F5061","on":"#12141C","glow":"#453D4A"},{"c":"#BEEC64","tint":"#3B4A42","track":"#546A49","on":"#12141C","glow":"#3D4F38"},{"c":"#C6A3E0","tint":"#3C4152","track":"#57546E","on":"#12141C","glow":"#3F3F54"}],"media":[{"c":"#A7AEE7","tile":"#384253"},{"c":"#FA9757","tile":"#423F40"},{"c":"#5DF3E3","tile":"#2E4B53"},{"c":"#C6A3E0","tile":"#3C4152"}]}},{"key":"Tue","name":"Sage","day":"Tuesday","fontHref":"https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap","display":"'Plus Jakarta Sans'","body":"'Plus Jakarta Sans'","dw":800,"nw":700,"serif":false,"light":{"vars":{"bg":"#E3ECE3","surface":"#FFFFFF","ink":"#17281D","muted":"#4F6255","hdr":"#2C5641","hdrsub":"#CFE3D5","accent":"#2C5641","accent-tint":"#E6EBE8","on-accent":"#FFFFFF","chip":"#4E715F","line":"#E8EAE8","cell":"#F3F4F4","shadow":"#CFD8CF","danger":"#B3261E","switch-off":"#4F6255","knob-off":"#FFFFFF","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#9EA9A2"},"habits":[{"c":"#AD4126","tint":"#F5E8E5","track":"#E6C6BE","on":"#FFFFFF","glow":"#D3B9AA"},{"c":"#2D5FC4","tint":"#E6ECF8","track":"#C0CFED","on":"#FFFFFF","glow":"#ACC2DA"},{"c":"#8C5E0C","tint":"#F1ECE2","track":"#DCCFB6","on":"#FFFFFF","glow":"#C9C1A2"},{"c":"#7F3F8A","tint":"#F0E8F1","track":"#D9C5DC","on":"#FFFFFF","glow":"#C5B8C8"},{"c":"#0F6E6E","tint":"#E2EEEE","track":"#B7D4D4","on":"#FFFFFF","glow":"#A3C6C0"},{"c":"#A83A5E","tint":"#F5E7EC","track":"#E5C4CF","on":"#FFFFFF","glow":"#D1B7BB"}],"media":[{"c":"#2D5FC4","tile":"#E6ECF8"},{"c":"#AD4126","tile":"#F5E8E5"},{"c":"#7F3F8A","tile":"#F0E8F1"},{"c":"#A83A5E","tile":"#F5E7EC"}]},"dark":{"vars":{"bg":"#192C22","surface":"#273D32","ink":"#EEF6F2","muted":"#B1C9BD","hdr":"#2C5641","hdrsub":"#CFE3D5","accent":"#A6DDC2","accent-tint":"#385245","on-accent":"#12141C","chip":"#4E715F","line":"#3B5045","cell":"#31463C","shadow":"#0C1611","danger":"#FFB4AB","switch-off":"#B1C9BD","knob-off":"#273D32","knob-on":"#12141C","star":"#F4C04E","star-empty":"#738A7E"},"habits":[{"c":"#EDA897","tint":"#414B3F","track":"#625D50","on":"#12141C","glow":"#48473C"},{"c":"#A0BAEE","tint":"#374D4A","track":"#4B626A","on":"#12141C","glow":"#374B4F"},{"c":"#F9BF58","tint":"#424E37","track":"#66643D","on":"#12141C","glow":"#4A4C2E"},{"c":"#D7AADF","tint":"#3E4B48","track":"#5C5E66","on":"#12141C","glow":"#43484C"},{"c":"#60F1F1","tint":"#2E544B","track":"#38736B","on":"#12141C","glow":"#295750"},{"c":"#E5A9BD","tint":"#404B44","track":"#605D5C","on":"#12141C","glow":"#464844"}],"media":[{"c":"#A0BAEE","tile":"#374D4A"},{"c":"#EDA897","tile":"#414B3F"},{"c":"#D7AADF","tile":"#3E4B48"},{"c":"#E5A9BD","tile":"#404B44"}]}},{"key":"Wed","name":"Lavender","day":"Wednesday","fontHref":"https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap","display":"'Outfit'","body":"'Outfit'","dw":600,"nw":600,"serif":false,"light":{"vars":{"bg":"#E9E4F6","surface":"#FFFFFF","ink":"#1E1732","muted":"#5A5274","hdr":"#4B3390","hdrsub":"#DCD3F4","accent":"#4B3390","accent-tint":"#E9E7F2","on-accent":"#FFFFFF","chip":"#6854A2","line":"#E8E8EA","cell":"#F4F3F5","shadow":"#D5D0E2","danger":"#B3261E","switch-off":"#5A5274","knob-off":"#FFFFFF","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#A4A0B3"},"habits":[{"c":"#127252","tint":"#E3EEEA","track":"#B8D5CB","on":"#FFFFFF","glow":"#A8C2C5"},{"c":"#A44916","tint":"#F4E9E3","track":"#E4C8B9","on":"#FFFFFF","glow":"#D4B6B3"},{"c":"#365ED0","tint":"#E7ECF9","track":"#C3CFF1","on":"#FFFFFF","glow":"#B3BCEB"},{"c":"#A13382","tint":"#F4E7F0","track":"#E3C2DA","on":"#FFFFFF","glow":"#D3AFD3"},{"c":"#8A5A0A","tint":"#F1EBE2","track":"#DCCEB6","on":"#FFFFFF","glow":"#CCBBAF"},{"c":"#0F6A80","tint":"#E2EDF0","track":"#B7D2D9","on":"#FFFFFF","glow":"#A8BFD3"}],"media":[{"c":"#365ED0","tile":"#E7ECF9"},{"c":"#A44916","tile":"#F4E9E3"},{"c":"#127252","tile":"#E3EEEA"},{"c":"#0F6A80","tile":"#E2EDF0"}]},"dark":{"vars":{"bg":"#1E192C","surface":"#2C273D","ink":"#F0EEF6","muted":"#B7B1C9","hdr":"#4B3390","hdrsub":"#DCD3F4","accent":"#B4A5DF","accent-tint":"#3E3752","on-accent":"#12141C","chip":"#6854A2","line":"#403B50","cell":"#363146","shadow":"#0F0C16","danger":"#FFB4AB","switch-off":"#B7B1C9","knob-off":"#2C273D","knob-on":"#12141C","star":"#F4C04E","star-empty":"#78738A"},"habits":[{"c":"#63EEBF","tint":"#33414E","track":"#3C6364","on":"#12141C","glow":"#2D484C"},{"c":"#F1945F","tint":"#463541","track":"#674847","on":"#12141C","glow":"#4C3437"},{"c":"#8BA4E9","tint":"#383753","track":"#484C71","on":"#12141C","glow":"#363856"},{"c":"#DF8BC7","tint":"#43344F","track":"#624566","on":"#12141C","glow":"#48324E"},{"c":"#FBBD56","tint":"#473A40","track":"#6A5444","on":"#12141C","glow":"#4F3D35"},{"c":"#5DD6F4","tint":"#323E55","track":"#3B5C74","on":"#12141C","glow":"#2C4358"}],"media":[{"c":"#8BA4E9","tile":"#383753"},{"c":"#F1945F","tile":"#463541"},{"c":"#63EEBF","tile":"#33414E"},{"c":"#5DD6F4","tile":"#323E55"}]}},{"key":"Thu","name":"Sand and olive","day":"Thursday","fontHref":"https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap","display":"'Fraunces'","body":"'DM Sans'","dw":600,"nw":600,"serif":false,"light":{"vars":{"bg":"#ECE1C9","surface":"#FBF7EE","ink":"#291F16","muted":"#665643","hdr":"#46511F","hdrsub":"#DDE2C2","accent":"#46511F","accent-tint":"#E5E3D5","on-accent":"#FFFFFF","chip":"#646D43","line":"#E6E1D8","cell":"#F0ECE3","shadow":"#D8CEB7","danger":"#B3261E","switch-off":"#665643","knob-off":"#FBF7EE","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#A99E90"},"habits":[{"c":"#A34B28","tint":"#F0E2D6","track":"#E1C3B3","on":"#FFFFFF","glow":"#D6B499"},{"c":"#7A3E5E","tint":"#ECE1DD","track":"#D4BFC3","on":"#FFFFFF","glow":"#CAB0A9"},{"c":"#835D0E","tint":"#EDE5D3","track":"#D7C9AB","on":"#FFFFFF","glow":"#CCB991"},{"c":"#22696A","tint":"#E1E6DE","track":"#BACCC6","on":"#FFFFFF","glow":"#AFBDAC"},{"c":"#3F5FA8","tint":"#E4E5E6","track":"#C3C9D9","on":"#FFFFFF","glow":"#B8BABF"},{"c":"#5B4FA0","tint":"#E8E3E5","track":"#CBC5D7","on":"#FFFFFF","glow":"#C0B5BD"}],"media":[{"c":"#7A3E5E","tile":"#ECE1DD"},{"c":"#A34B28","tile":"#F0E2D6"},{"c":"#22696A","tile":"#E1E6DE"},{"c":"#5B4FA0","tile":"#E8E3E5"}]},"dark":{"vars":{"bg":"#282C19","surface":"#383D27","ink":"#F4F6EE","muted":"#C3C9B1","hdr":"#46511F","hdrsub":"#DDE2C2","accent":"#D1DDA6","accent-tint":"#4C5238","on-accent":"#12141C","chip":"#646D43","line":"#4B503B","cell":"#414631","shadow":"#14160C","danger":"#FFB4AB","switch-off":"#C3C9B1","knob-off":"#383D27","knob-on":"#12141C","star":"#F4C04E","star-empty":"#848A73"},"habits":[{"c":"#EBB099","tint":"#4F4C36","track":"#6E6049","on":"#12141C","glow":"#534935"},{"c":"#E2B1CB","tint":"#4E4C3C","track":"#6B6058","on":"#12141C","glow":"#514940"},{"c":"#F5C35B","tint":"#514E2E","track":"#716537","on":"#12141C","glow":"#554D28"},{"c":"#77D8D9","tint":"#40513E","track":"#4B6C5C","on":"#12141C","glow":"#395243"},{"c":"#AFBFE4","tint":"#474E40","track":"#5C6460","on":"#12141C","glow":"#464C46"},{"c":"#BFB9E4","tint":"#4A4D40","track":"#606260","on":"#12141C","glow":"#494B46"}],"media":[{"c":"#E2B1CB","tile":"#4E4C3C"},{"c":"#EBB099","tile":"#4F4C36"},{"c":"#77D8D9","tile":"#40513E"},{"c":"#BFB9E4","tile":"#4A4D40"}]}},{"key":"Fri","name":"Peach sunset","day":"Friday","fontHref":"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap","display":"'Bricolage Grotesque'","body":"'DM Sans'","dw":800,"nw":700,"serif":false,"light":{"vars":{"bg":"#FBE5D6","surface":"#FFF9F4","ink":"#3A1D11","muted":"#764E3E","hdr":"#A93314","hdrsub":"#FFE3D6","accent":"#3A1D11","accent-tint":"#E7DFD9","on-accent":"#FFFFFF","chip":"#B7543A","line":"#EBE3DD","cell":"#F5EEE9","shadow":"#E8D1C2","danger":"#B3261E","switch-off":"#764E3E","knob-off":"#FFF9F4","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#B49B90"},"habits":[{"c":"#935600","tint":"#F2E5D7","track":"#DFC8AB","on":"#FFFFFF","glow":"#DCBA96"},{"c":"#AF2850","tint":"#F5E0E0","track":"#E7BAC3","on":"#FFFFFF","glow":"#E4ACAE"},{"c":"#1A746A","tint":"#E4E9E3","track":"#BAD1CB","on":"#FFFFFF","glow":"#B8C3B6"},{"c":"#6643AE","tint":"#EDE3EC","track":"#D1C2DF","on":"#FFFFFF","glow":"#CEB4CA"},{"c":"#2D5FB0","tint":"#E6E7EC","track":"#C0CBE0","on":"#FFFFFF","glow":"#BDBDCB"},{"c":"#5E6B12","tint":"#ECE8D9","track":"#CFCEB0","on":"#FFFFFF","glow":"#CCC09B"}],"media":[{"c":"#6643AE","tile":"#EDE3EC"},{"c":"#AF2850","tile":"#F5E0E0"},{"c":"#1A746A","tile":"#E4E9E3"},{"c":"#5E6B12","tile":"#ECE8D9"}]},"dark":{"vars":{"bg":"#2C1D19","surface":"#3D2B27","ink":"#F6F0EE","muted":"#C9B6B1","hdr":"#A93314","hdrsub":"#FFE3D6","accent":"#E3B4A0","accent-tint":"#533D37","on-accent":"#12141C","chip":"#B7543A","line":"#503F3B","cell":"#463531","shadow":"#160E0C","danger":"#FFB4AB","switch-off":"#C9B6B1","knob-off":"#3D2B27","knob-on":"#12141C","star":"#F4C04E","star-empty":"#8A7773"},"habits":[{"c":"#FFB752","tint":"#563D2D","track":"#775534","on":"#12141C","glow":"#5A3F26"},{"c":"#EB93AD","tint":"#543938","track":"#714A4F","on":"#12141C","glow":"#56373A"},{"c":"#6CE5D7","tint":"#43433E","track":"#4B635C","on":"#12141C","glow":"#3A4943"},{"c":"#B7A4E0","tint":"#4D3B3F","track":"#624F5E","on":"#12141C","glow":"#4B3B45"},{"c":"#89ADE6","tint":"#473C40","track":"#545260","on":"#12141C","glow":"#403D46"},{"c":"#D8EC64","tint":"#51442F","track":"#6C6539","on":"#12141C","glow":"#524B2A"}],"media":[{"c":"#B7A4E0","tile":"#4D3B3F"},{"c":"#EB93AD","tile":"#543938"},{"c":"#6CE5D7","tile":"#43433E"},{"c":"#D8EC64","tile":"#51442F"}]}},{"key":"Sat","name":"Raspberry","day":"Saturday","fontHref":"https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap","display":"'Sora'","body":"'Sora'","dw":700,"nw":700,"serif":false,"light":{"vars":{"bg":"#F8E2EA","surface":"#FFFFFF","ink":"#33121F","muted":"#714556","hdr":"#9C1D4A","hdrsub":"#FADCE7","accent":"#9C1D4A","accent-tint":"#F3E4E9","on-accent":"#FFFFFF","chip":"#AC4167","line":"#EBE7E9","cell":"#F5F3F4","shadow":"#E4CDD6","danger":"#B3261E","switch-off":"#714556","knob-off":"#FFFFFF","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#B199A2"},"habits":[{"c":"#0F6C68","tint":"#E2EDED","track":"#B7D3D2","on":"#FFFFFF","glow":"#B2BFC3"},{"c":"#A3500E","tint":"#F4EAE2","track":"#E3CAB7","on":"#FFFFFF","glow":"#DEB6A8"},{"c":"#4A4CBC","tint":"#E9EAF7","track":"#C9C9EB","on":"#FFFFFF","glow":"#C4B5DC"},{"c":"#8C2E78","tint":"#F1E6EF","track":"#DCC0D6","on":"#FFFFFF","glow":"#D8ACC8"},{"c":"#2F6E1F","tint":"#E6EEE4","track":"#C1D4BC","on":"#FFFFFF","glow":"#BCBFAD"},{"c":"#8A5A00","tint":"#F1EBE0","track":"#DCCEB2","on":"#FFFFFF","glow":"#D7B9A4"}],"media":[{"c":"#4A4CBC","tile":"#E9EAF7"},{"c":"#A3500E","tile":"#F4EAE2"},{"c":"#0F6C68","tile":"#E2EDED"},{"c":"#8A5A00","tile":"#F1EBE0"}]},"dark":{"vars":{"bg":"#2C1920","surface":"#3D272F","ink":"#F6EEF1","muted":"#C9B1B9","hdr":"#9C1D4A","hdrsub":"#FADCE7","accent":"#EC98B6","accent-tint":"#543641","on-accent":"#12141C","chip":"#AC4167","line":"#503B42","cell":"#463139","shadow":"#160C10","danger":"#FFB4AB","switch-off":"#C9B1B9","knob-off":"#3D272F","knob-on":"#12141C","star":"#F4C04E","star-empty":"#8A737B"},"habits":[{"c":"#60F0EA","tint":"#424147","track":"#486367","on":"#12141C","glow":"#37484C"},{"c":"#F99F58","tint":"#553734","track":"#754B3B","on":"#12141C","glow":"#59362C"},{"c":"#A3A4E1","tint":"#4A3746","track":"#5C4C64","on":"#12141C","glow":"#46384A"},{"c":"#DF90CE","tint":"#523544","track":"#6E465F","on":"#12141C","glow":"#533346"},{"c":"#89DE73","tint":"#473F38","track":"#545E43","on":"#12141C","glow":"#404432"},{"c":"#FFC352","tint":"#563B34","track":"#77563A","on":"#12141C","glow":"#5A3E2B"}],"media":[{"c":"#A3A4E1","tile":"#4A3746"},{"c":"#F99F58","tile":"#553734"},{"c":"#60F0EA","tile":"#424147"},{"c":"#FFC352","tile":"#563B34"}]}},{"key":"Sun","name":"Dusk","day":"Sunday","fontHref":"https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap","display":"'Instrument Serif'","body":"'Inter'","dw":400,"nw":400,"serif":true,"light":{"vars":{"bg":"#DFE2EF","surface":"#FFFFFF","ink":"#191B33","muted":"#525672","hdr":"#2E2A6B","hdrsub":"#CBC8F2","accent":"#3B3792","accent-tint":"#E7E7F2","on-accent":"#FFFFFF","chip":"#4F4C83","line":"#E8E8EB","cell":"#F4F4F5","shadow":"#CBCEDC","danger":"#B3261E","switch-off":"#525672","knob-off":"#FFFFFF","knob-on":"#FFFFFF","star":"#A35F00","star-empty":"#A0A2B1"},"habits":[{"c":"#AB482B","tint":"#F5E9E6","track":"#E6C8BF","on":"#FFFFFF","glow":"#CFB4B4"},{"c":"#2B5BBA","tint":"#E6EBF7","track":"#BFCEEA","on":"#FFFFFF","glow":"#A9BADF"},{"c":"#7E5E0D","tint":"#F0ECE2","track":"#D8CFB6","on":"#FFFFFF","glow":"#C2BAAB"},{"c":"#7446A3","tint":"#EEE9F4","track":"#D5C8E3","on":"#FFFFFF","glow":"#BFB3D8"},{"c":"#0F6B6B","tint":"#E2EDED","track":"#B7D3D3","on":"#FFFFFF","glow":"#A1BEC7"},{"c":"#A33A63","tint":"#F4E7EC","track":"#E3C4D0","on":"#FFFFFF","glow":"#CDB0C5"}],"media":[{"c":"#2B5BBA","tile":"#E6EBF7"},{"c":"#AB482B","tile":"#F5E9E6"},{"c":"#7446A3","tile":"#EEE9F4"},{"c":"#A33A63","tile":"#F4E7EC"}]},"dark":{"vars":{"bg":"#1A192C","surface":"#28273D","ink":"#EFEEF6","muted":"#B2B1C9","hdr":"#2E2A6B","hdrsub":"#CBC8F2","accent":"#A9A6DE","accent-tint":"#393852","on-accent":"#12141C","chip":"#4F4C83","line":"#3C3B50","cell":"#323146","shadow":"#0D0C16","danger":"#FFB4AB","switch-off":"#B2B1C9","knob-off":"#28273D","knob-on":"#12141C","star":"#F4C04E","star-empty":"#74738A"},"habits":[{"c":"#E28D73","tint":"#403444","track":"#60464D","on":"#12141C","glow":"#46333C"},{"c":"#82A4E8","tint":"#343753","track":"#434C70","on":"#12141C","glow":"#313855"},{"c":"#F6CA5B","tint":"#433C41","track":"#665846","on":"#12141C","glow":"#4A4036"},{"c":"#B797D8","tint":"#3B3651","track":"#53496C","on":"#12141C","glow":"#3D3552"},{"c":"#60F0F0","tint":"#2F4154","track":"#396373","on":"#12141C","glow":"#294857"},{"c":"#DC8EAD","tint":"#3F344C","track":"#5E465F","on":"#12141C","glow":"#453348"}],"media":[{"c":"#82A4E8","tile":"#343753"},{"c":"#E28D73","tile":"#403444"},{"c":"#B797D8","tile":"#3B3651"},{"c":"#DC8EAD","tile":"#3F344C"}]}}],"headers":["#17436B","#2C5641","#4B3390","#46511F","#A93314","#9C1D4A","#2E2A6B"]};
+const THEMES = DATA.themes, HEADERS = DATA.headers;
+const KEY = 'habit-tracker-v1', PREFS_KEY = 'habit-tracker-prefs';
+const DAY = 86400000, LOCALE = 'en-GB';
+const DAY_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MEDIA_KINDS = ['album','movie','book','show'];
+const MEDIA_LABEL = {album:'Album', movie:'Movie', book:'Book', show:'Show'};
+const WANT_LABEL = {movie:'Watch', book:'Read', album:'Listen'};
+const TAPS = [5,10,15,20,30,45,60,90,120];
+
+let state = load();
+let prefs = loadPrefs();
+let ui = {view:'today', calMonth:null, selDate:null, period:'week', offset:0, openLog:null, wantKind:'movie',
+          reviewYear:new Date().getFullYear(), libTab:'lists', quick:{eps:'', mins:'', mode:'eps', val:2}, lastDay:null, lastClear:0, suppressClick:false};
+
+/* ---------- storage ---------- */
+function blank(){ return {habits:[], logs:{}, plans:[], running:null, media:[], rest:{}, wants:[], reading:[], shows:[], photos:[], photoTrash:[], photoGoal:24}; }
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY)) || {};
+    const b = blank();
+    for(const k of Object.keys(b)) if(s[k] != null) b[k] = s[k];
+    return b;
+  }catch(e){ return blank(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} scheduleSync(); }
+function loadPrefs(){
+  try{ return Object.assign({mode:'auto'}, JSON.parse(localStorage.getItem(PREFS_KEY)) || {}); }
+  catch(e){ return {mode:'auto'}; }
+}
+function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} }
+
+/* ---------- date helpers ---------- */
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayStr = () => fmt(new Date());
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return fmt(d); };
+const weekStart = s => { const d = parse(s); d.setDate(d.getDate()-((d.getDay()+6)%7)); return fmt(d); };
+const daysBetween = (a,b) => Math.round((parse(b)-parse(a))/DAY);
+const fmtShort = s => parse(s).toLocaleDateString(LOCALE, {day:'numeric', month:'short'});
+const fmtLong = s => parse(s).toLocaleDateString(LOCALE, {day:'numeric', month:'short', year:'numeric'});
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u)) ? u : '';
+function fmtMin(m){ m = Math.round(m||0); const h = Math.floor(m/60), r = m%60; return h ? (r ? `${h}h ${r}m` : `${h}h`) : `${r}m`; }
+function fmtTotal(m){ m = Math.round(m||0); const h = Math.floor(m/60), r = m%60; if(!h) return `${r}m`; return (h >= 10 || !r) ? `${h}h` : `${h}h ${r}m`; }
+function rangeLabel(a,b){
+  const A = parse(a), B = parse(b);
+  if(A.getMonth() === B.getMonth()) return `${A.getDate()}–${B.getDate()} ${B.toLocaleDateString(LOCALE,{month:'long'})}`;
+  return `${fmtShort(a)} – ${fmtShort(b)}`;
+}
+function mixHex(a, b, t){
+  const pa = [1,3,5].map(i => parseInt(a.substr(i,2),16)), pb = [1,3,5].map(i => parseInt(b.substr(i,2),16));
+  return '#' + pa.map((v,i) => Math.round(v*t + pb[i]*(1-t)).toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- habit data ---------- */
+const logsOf = h => state.logs[h.id] || {};
+const doneOn = (h,d) => d in logsOf(h);
+const minsOn = (h,d) => logsOf(h)[d] || 0;
+function inRange(h,a,b){ let c = 0, m = 0; for(const [d,v] of Object.entries(logsOf(h))){ if(d >= a && d <= b){ c++; m += v; } } return {c, m}; }
+const weekCount = (h,d) => { const a = weekStart(d); return inRange(h, a, addDays(a,6)).c; };
+const totalMins = h => inRange(h, '0000', '9999').m;
+const tapOf = h => h.tap || 60;
+const restOn = d => !!state.rest[d];
+const pausedOn = (h,d) => (h.pauses || []).some(p => d >= p.from && (!p.to || d <= p.to));
+const isPaused = h => (h.pauses || []).some(p => !p.to);
+const excused = (h,d) => restOn(d) || pausedOn(h,d);
+const visibleHabits = () => state.habits.filter(h => !h.archived);
+const activeHabits = () => visibleHabits().filter(h => !isPaused(h));
+function startOf(h){
+  const first = Object.keys(logsOf(h)).sort()[0];
+  const c = h.created || first || todayStr();
+  return first && first < c ? first : c;
+}
+function ensureSlots(){
+  const used = new Set(state.habits.filter(h => Number.isInteger(h.slot)).map(h => h.slot));
+  let changed = false;
+  for(const h of state.habits){
+    if(!Number.isInteger(h.slot)){ let s = 0; while(used.has(s)) s++; h.slot = s; used.add(s); changed = true; }
+  }
+  if(changed) save();
+}
+function freeSlot(){ const used = new Set(visibleHabits().map(h => h.slot)); let s = 0; while(used.has(s)) s++; return s; }
+
+/* ---------- streaks (rest days and paused days never break a streak) ---------- */
+function weekMet(h, ws){ return inRange(h, ws, addDays(ws,6)).c >= (h.target || 1); }
+function weekExcused(h, ws){ let n = 0; for(let i = 0; i < 7; i++) if(excused(h, addDays(ws,i))) n++; return n >= 4; }
+function currentStreak(h){
+  const t = todayStr();
+  if(h.type === 'weekly'){
+    const start = weekStart(startOf(h));
+    let ws = weekStart(t), n = 0, guard = 0;
+    if(!weekMet(h, ws)) ws = addDays(ws, -7);           // this week is still in progress
+    while(ws >= start && guard++ < 520){
+      if(weekMet(h, ws)) n++; else if(!weekExcused(h, ws)) break;
+      ws = addDays(ws, -7);
+    }
+    return n;
+  }
+  const start = startOf(h);
+  let d = doneOn(h,t) ? t : addDays(t,-1), n = 0, guard = 0;   // today is still open
+  while(d >= start && guard++ < 3700){
+    if(doneOn(h,d)) n++; else if(!excused(h,d)) break;
+    d = addDays(d,-1);
+  }
+  return n;
+}
+function bestStreak(h, from, to){
+  const t = todayStr();
+  from = from && from > startOf(h) ? from : startOf(h);
+  to = to && to < t ? to : t;
+  let best = 0, run = 0;
+  if(h.type === 'weekly'){
+    for(let ws = weekStart(from); ws <= to; ws = addDays(ws,7)){
+      if(weekMet(h, ws)){ run++; best = Math.max(best, run); }
+      else if(!weekExcused(h, ws) && ws !== weekStart(t)) run = 0;
+    }
+    return best;
+  }
+  for(let d = from; d <= to; d = addDays(d,1)){
+    if(doneOn(h,d)){ run++; best = Math.max(best, run); }
+    else if(!excused(h,d) && d !== t) run = 0;
+  }
+  return best;
+}
+const unit = (h, n) => `${n} ${h.type === 'weekly' ? 'week' : 'day'}${n === 1 ? '' : 's'}`;
+
+/* ---------- theme ---------- */
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const themeIdx = () => (new Date().getDay()+6) % 7;          // Monday = 0
+const mode = () => (prefs.mode === 'light' || prefs.mode === 'dark') ? prefs.mode : (darkQuery.matches ? 'dark' : 'light');
+const T = () => THEMES[themeIdx()];
+const P = () => T()[mode()];
+const hc = h => { const p = P().habits; return p[((h && h.slot) || 0) % p.length]; };
+const mc = kind => P().media[MEDIA_KINDS.indexOf(kind)];
+function applyTheme(){
+  const t = T(), m = mode(), p = t[m], root = document.documentElement;
+  for(const [k,v] of Object.entries(p.vars)) root.style.setProperty('--'+k, v);
+  root.style.setProperty('--font-body', t.body);
+  root.style.setProperty('--font-display', t.display);
+  root.style.setProperty('--dw', t.dw);
+  root.style.setProperty('--nw', t.nw);
+  root.style.colorScheme = m;
+  root.classList.toggle('serif', t.serif);
+  root.classList.toggle('dark', m === 'dark');
+  const link = document.getElementById('themeFont');
+  if(link.getAttribute('href') !== t.fontHref) link.setAttribute('href', t.fontHref);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', p.vars.hdr);
+  ui.lastDay = todayStr();
+}
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+const hintText = () => finePointer.matches ? 'Click a circle to log time · right-click to clear' : 'Tap a circle to log time · long-press to clear';
+
+/* ---------- icons ---------- */
+const ICON = {
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  done:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9"/>',
+  logo:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9"/>',
+  disc:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
+  film:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M8 5v14M16 5v14"/>',
+  book:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+  plus:'<path d="M12 6v12M6 12h12"/>',
+  today:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+  cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  stats:'<path d="M6 19v-6M12 19V6M18 19v-9"/>',
+  library:'<path d="M5 4.5v15M9.5 4.5v15M14 5.5l4.5 14"/><path d="M3.5 19.5h17"/>',
+  manage:'<path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  moon:'<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/>',
+  left:'<path d="M14.5 6l-6 6 6 6"/>',
+  right:'<path d="M9.5 6l6 6-6 6"/>',
+  flame:'<path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-3.3-2.2-5.4-3.6-7.3-.4 1.6-1.3 2.7-2.4 3.2.2-3.1-1.2-5.9-3.5-7.7-.2 3-1.6 4.6-3 6.2C4.6 10.8 5.5 13 5.5 15c0 3.5 2.6 6 6.5 6z"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  camera:'<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  rotl:'<path d="M4.5 8.5A8 8 0 1 1 4 13"/><path d="M4.5 4v4.5H9"/>',
+  rotr:'<path d="M19.5 8.5A8 8 0 1 0 20 13"/><path d="M19.5 4v4.5H15"/>',
+  flip:'<path d="M12 3v18"/><path d="M8.5 7L4 17h4.5zM15.5 7L20 17h-4.5z"/>',
+  tv:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M9 3l3 3 3-3M8.5 21h7"/>',
+};
+const svg = (n, s=20, w=2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const stars = n => n ? `<span class="rating" role="img" aria-label="${n} out of 5 stars"><span class="on">${'★'.repeat(n)}</span><span class="off">${'☆'.repeat(5-n)}</span></span>` : '';
+const icon = k => k === 'album' ? 'disc' : k === 'movie' ? 'film' : k === 'show' ? 'tv' : 'book';
+function thumb(item, kind){
+  const u = safeUrl(item && item.cover);
+  return `<span class="thumb${kind === 'album' ? ' square' : ''}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : svg(icon(kind),20,2)}</span>`;
+}
+
+/* ---------- undo toast ---------- */
+let toastTimer = null, undoSnap = null;
+function withUndo(msg, fn){
+  emptyPhotoTrash();
+  const snap = JSON.stringify(state);
+  fn(); save();
+  undoSnap = snap;
+  showToast(msg, true);
+}
+function showToast(msg, undoable){
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${undoable ? '<button type="button" data-act="undo">Undo</button>' : ''}`;
+  t.classList.add('show');
+  if(!undoable) undoSnap = null;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 6000);
+}
+function hideToast(){ document.getElementById('toast').classList.remove('show'); undoSnap = null; emptyPhotoTrash(); }
+
+/* ---------- cover art ---------- */
+// Books: Open Library. Films and albums: Apple's iTunes Search API. Only the title is sent.
+function jsonp(url){
+  return new Promise((resolve, reject) => {
+    const cb = 'cover_' + uid(), s = document.createElement('script');
+    const done = () => { delete window[cb]; s.remove(); };
+    const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 8000);
+    window[cb] = data => { clearTimeout(timer); done(); resolve(data); };
+    s.onerror = () => { clearTimeout(timer); done(); reject(new Error('jsonp failed')); };
+    s.src = url + '&callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+// TV: TVmaze (free, no account). Gives episode counts per season, episode length and a poster.
+async function lookupShow(title){
+  try{
+    const r = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(title)}&embed=episodes`);
+    if(!r.ok) return null;
+    const j = await r.json(), t = todayStr();
+    const eps = ((j._embedded && j._embedded.episodes) || []).filter(e => e.number != null && e.season != null && e.airdate && e.airdate <= t);
+    const seasons = [];
+    for(const e of eps) seasons[e.season-1] = (seasons[e.season-1] || 0) + 1;
+    for(let i = 0; i < seasons.length; i++) seasons[i] = seasons[i] || 0;
+    const rts = eps.map(e => e.runtime).filter(Boolean);
+    const runtime = rts.length ? Math.round(rts.reduce((a,b) => a+b, 0) / rts.length) : (j.averageRuntime || j.runtime || 0);
+    return {name:j.name || title, episodes:eps.length, runtime, seasons:seasons.filter(n => n > 0),
+            cover:safeUrl(j.image && (j.image.medium || j.image.original)), tvmaze:j.id};
+  }catch(e){ return null; }
+}
+async function findCover(kind, title){
+  try{
+    if(kind === 'show'){ const d = await lookupShow(title); return d && d.cover ? d.cover : null; }
+    if(kind === 'book'){
+      const r = await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}&limit=1&fields=cover_i`);
+      const j = await r.json(), id = j && j.docs && j.docs[0] && j.docs[0].cover_i;
+      return id ? `https://covers.openlibrary.org/b/id/${id}-M.jpg` : null;
+    }
+    const q = kind === 'album' ? 'media=music&entity=album' : 'media=movie&entity=movie';
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(title)}&${q}&limit=1&country=GB`;
+    let j;
+    try{ const r = await fetch(url); j = await r.json(); }
+    catch(e){ j = await jsonp(url); }
+    const a = j && j.results && j.results[0] && j.results[0].artworkUrl100;
+    return a ? safeUrl(a.replace(/\/\d+x\d+bb\./, '/400x400bb.')) || null : null;
+  }catch(e){ return null; }
+}
+function findById(id){
+  return state.media.find(x => x.id === id) || state.wants.find(x => x.id === id) || state.reading.find(x => x.id === id) || state.shows.find(x => x.id === id);
+}
+function fetchCover(id, kind, force){
+  const item = findById(id);
+  if(!item || (!force && (item.cover || item.coverTried))) return Promise.resolve(false);
+  item.coverTried = true; save();
+  return findCover(kind, item.title).then(url => {
+    const now = findById(id);                         // state may have changed (e.g. undo)
+    if(url && now){ now.cover = url; save(); render(); return true; }
+    return false;
+  });
+}
+const kindOf = item => item.kind || 'book';
+async function findMissingCovers(){
+  const items = [...state.media, ...state.wants, ...state.reading.map(r => Object.assign(r, {kind:'book'})), ...state.shows].filter(x => !x.cover);
+  if(!items.length){ showToast('Every item already has a cover', false); return; }
+  showToast(`Looking for ${items.length} cover${items.length === 1 ? '' : 's'}…`, false);
+  let found = 0;
+  for(const it of items){ if(await fetchCover(it.id, kindOf(it), true)) found++; await new Promise(r => setTimeout(r, 250)); }
+  showToast(found ? `Found ${found} cover${found === 1 ? '' : 's'}` : 'No covers found. Check your connection.', false);
+}
+
+/* ---------- shell: sidebar and tab bar ---------- */
+const TABS = [['today','Today','today'], ['calendar','Calendar','cal'], ['stats','Stats','stats'], ['photos','Photos','camera'], ['library','Library','library'], ['manage','Manage','manage']];
+function renderShell(){
+  const t = T(), m = mode(), i = themeIdx();
+  document.getElementById('side').innerHTML = `
+    <div class="brand"><span class="logo">${svg('logo',18,2.2)}</span><span class="brandname">Habits</span></div>
+    <nav class="sidenav" aria-label="Main">${TABS.map(([v,l,ic]) =>
+      `<button type="button" data-view="${v}" class="navbtn${ui.view === v ? ' sel' : ''}"${ui.view === v ? ' aria-current="page"' : ''}>${svg(ic,20,2)}${l}</button>`).join('')}</nav>
+    <div class="sidefoot">
+      <div class="themecard">
+        <div class="eyebrow">Today's theme</div>
+        <div class="themename">${t.name}</div>
+        <div class="themedots" aria-hidden="true">${HEADERS.map((c,j) =>
+          `<span class="td${j === i ? ' now' : ''}"><span class="tdot" style="background:${c}"></span><span class="tl">${'MTWTFSS'[j]}</span></span>`).join('')}</div>
+      </div>
+      <button type="button" class="switchrow" data-act="toggledark" aria-pressed="${m === 'dark'}">
+        <span class="sw-label">${svg('moon',20,2)}Dark mode</span><span class="switch${m === 'dark' ? ' on' : ''}"><span></span></span>
+      </button>
+    </div>`;
+  document.getElementById('tabbar').innerHTML = TABS.map(([v,l,ic]) =>
+    `<button type="button" data-view="${v}" class="tabbtn${ui.view === v ? ' sel' : ''}"${ui.view === v ? ' aria-current="page"' : ''}>${svg(ic,20,2)}${l}</button>`).join('');
+}
+
+function render(){
+  if(ui.lastDay !== todayStr()) applyTheme();
+  renderShell();
+  const v = ui.view;
+  document.getElementById('main').innerHTML =
+    v === 'today' ? viewToday() : v === 'calendar' ? viewCal() : v === 'stats' ? viewStats() : v === 'photos' ? viewPhotos() : v === 'library' ? viewLibrary() : viewManage();
+  hydrateThumbs();
+  if(v === 'photos') showStorageUse();
+}
+
+/* ---------- Today ---------- */
+function viewToday(){
+  const t = todayStr(), d = parse(t), rest = restOn(t);
+  const habits = activeHabits(), paused = visibleHabits().filter(isPaused);
+  const total = visibleHabits().reduce((s,x) => s + totalMins(x), 0);
+  const doneCount = habits.filter(x => doneOn(x,t)).length;
+  let h = `<header class="banner">
+      <div><div class="wd">${d.toLocaleDateString(LOCALE,{weekday:'long'})}${rest ? ' · Rest day' : ''}</div><h1>${d.toLocaleDateString(LOCALE,{day:'numeric',month:'long'})}</h1></div>
+      <div class="chips">
+        <span class="chip">${svg('clock',16,2.2)}${fmtTotal(total)} tracked</span>
+        <span class="chip">${svg('done',16,2.2)}${doneCount} of ${habits.length} today</span>
+        <button type="button" class="chip chipbtn" data-act="restday" data-date="${t}" aria-pressed="${rest}">${svg('moon',16,2.2)}Rest day</button>
+      </div>
+    </header>
+    <section class="habits" aria-labelledby="habitsHead">
+      <div class="sechead"><h2 id="habitsHead" class="vh-phone">Today's habits</h2><p class="hint">${hintText()}</p></div>`;
+  h += habits.length
+    ? `<div class="circles">${habits.map(circleHtml).join('')}</div>`
+    : `<div class="card muted">${paused.length ? 'All your habits are paused.' : 'No habits yet.'} <button type="button" class="textbtn" data-view="manage">${paused.length ? 'Manage habits' : 'Add one in Manage'}</button></div>`;
+  if(paused.length && habits.length) h += `<p class="pausedline">Paused: ${paused.map(x => esc(x.name)).join(', ')} · <button type="button" class="textbtn sm" data-view="manage">Manage</button></p>`;
+  h += `</section><div class="row2">${weekCard()}${logCard()}${photoCard()}</div>`;
+  return h;
+}
+
+function circleHtml(x){
+  const t = todayStr(), c = hc(x), done = doneOn(x,t), rest = restOn(t);
+  let prog, status;
+  if(x.type === 'weekly'){
+    const n = weekCount(x,t);
+    prog = Math.min(1, n / (x.target || 1));
+    status = n >= x.target ? 'Target met' : `${n} of ${x.target} this week`;
+  }else{
+    prog = done ? 1 : 0;
+    status = done ? 'Done today' : rest ? 'Rest day' : 'Not yet today';
+  }
+  const solid = x.type !== 'weekly' && done;
+  const deg = Math.round(prog * 360);
+  const ring = deg <= 0 ? c.track : deg >= 360 ? c.c : `conic-gradient(${c.c} 0deg ${deg}deg, ${c.track} ${deg}deg 360deg)`;
+  const today = fmtMin(minsOn(x,t)), streak = currentStreak(x);
+  const streakHtml = streak >= 2 ? `<span class="cst">${svg('flame',12,2.2)}${unit(x, streak)}</span>` : '';
+  return `<button type="button" class="circle${solid ? ' done' : ''}" style="--c:${c.c};--tint:${c.tint};--on:${c.on};--glow:${c.glow};--ring:${ring}"
+      data-act="hour" data-id="${x.id}" aria-label="${esc(x.name)}: ${today} today, ${status}${streak >= 2 ? ', ' + unit(x, streak) + ' streak' : ''}. Add ${fmtMin(tapOf(x))}">
+    <span class="in">${solid ? svg('check',22,2.6) : ''}<span class="cn">${esc(x.name)}</span><span class="ct">${today} today</span><span class="cs">${status}</span>${streakHtml}</span>
+  </button>`;
+}
+
+function weekCard(){
+  const t = todayStr(), ws = weekStart(t), we = addDays(ws,6);
+  let tiles = '';
+  for(let i = 0; i < 7; i++){
+    const d = addDays(ws,i), st = d < t ? 'past' : d === t ? 'today' : 'future';
+    const done = state.habits.filter(x => doneOn(x,d));
+    const media = state.media.filter(m => m.date === d);
+    const rest = restOn(d);
+    const dots = done.map(x => `<i style="background:${hc(x).c}"></i>`).join('') + media.map(m => `<i class="sq" style="background:${mc(m.kind).c}"></i>`).join('')
+      + (rest ? svg('moon',12,2.2) : '');
+    const label = parse(d).toLocaleDateString(LOCALE,{weekday:'long', day:'numeric', month:'long'});
+    tiles += `<button type="button" class="tile ${st}" data-act="openday" data-date="${d}"${st === 'today' ? ' aria-current="date"' : ''}
+      aria-label="${label}: ${done.length} habit${done.length === 1 ? '' : 's'} done${rest ? ', rest day' : ''}. Open in calendar">
+      <span class="tw">${DAY_SHORT[i].toUpperCase()}</span><span class="tn">${parse(d).getDate()}</span><span class="tdots">${dots}</span></button>`;
+  }
+  return `<section class="card weekcard" aria-labelledby="weekHead">
+    <div class="sechead"><h2 id="weekHead">This week</h2><span class="muted small">${rangeLabel(ws,we)}</span></div>
+    <div class="tiles">${tiles}</div></section>`;
+}
+
+const sortMedia = (a,b) => b.date.localeCompare(a.date) || b.at - a.at;
+function logCard(){
+  const wk = weekStart(todayStr());
+  const latest = k => state.media.filter(m => m.kind === k).sort(sortMedia)[0];
+  const album = state.media.filter(m => m.kind === 'album' && weekStart(m.date) === wk).sort(sortMedia)[0];
+  const rows = [
+    {kind:'album', label:'Album of the week', item:album, empty:"Pick this week's album", aria:'Log album of the week'},
+    {kind:'movie', label:'Recent movie', item:latest('movie'), empty:'Nothing logged yet', aria:'Log a movie'},
+    {kind:'book', label:'Recent book', item:latest('book'), empty:'Nothing logged yet', aria:'Log a book'},
+  ];
+  let h = `<section class="card logcard" aria-labelledby="logHead"><h2 id="logHead">Log</h2>`;
+  for(const r of rows){
+    const c = mc(r.kind), open = ui.openLog === r.kind;
+    const count = state.media.filter(m => m.kind === r.kind).length;
+    const cover = r.item && safeUrl(r.item.cover);
+    h += `<div class="logrow">
+      <span class="ltile" style="background:${c.tile};color:${c.c}">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : svg(icon(r.kind),20,2)}</span>
+      <button type="button" class="lmain" data-act="openlog" data-kind="${r.kind}" aria-expanded="${open}"${count ? '' : ' disabled'}>
+        <span class="eyebrow">${r.label}${r.item && r.item.rating ? ' · ' + stars(r.item.rating) : ''}</span>
+        <span class="ltitle${r.item ? '' : ' empty'}">${r.item ? esc(r.item.title) : r.empty}</span>
+      </button>
+      ${r.item && r.kind !== 'album' ? `<span class="ldate">${fmtShort(r.item.date)}</span>` : ''}
+      <button type="button" class="addbtn" data-act="log" data-kind="${r.kind}" aria-label="${r.aria}">${svg('plus',18,2.4)}</button>
+    </div>`;
+    if(open) h += historyList(r.kind);
+  }
+  const rd = state.reading[0];
+  if(rd){
+    const pct = rd.pages ? Math.min(100, Math.round(rd.page / rd.pages * 100)) : 0;
+    const cover = safeUrl(rd.cover), c = mc('book');
+    h += `<div class="logrow">
+      <span class="ltile" style="background:${c.tile};color:${c.c}">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : svg('book',20,2)}</span>
+      <button type="button" class="lmain" data-act="gotolib" data-tab="lists">
+        <span class="eyebrow">Reading · ${pct}%</span>
+        <span class="ltitle">${esc(rd.title)}</span>
+        <span class="progress" role="img" aria-label="${pct}% read"><span style="width:${pct}%"></span></span>
+      </button>
+      <button type="button" class="addbtn" data-act="page" data-id="${rd.id}" aria-label="Update page for ${esc(rd.title)}">${svg('plus',18,2.4)}</button>
+    </div>`;
+  }
+  const sh = state.shows.find(x => x.status === 'watching');
+  if(sh){
+    const cover = safeUrl(sh.cover), c = mc('show'), next = sh.episodes && sh.watched >= sh.episodes ? null : posOf(sh, (sh.watched || 0) + 1);
+    h += `<div class="logrow">
+      <span class="ltile" style="background:${c.tile};color:${c.c}">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : svg('tv',20,2)}</span>
+      <button type="button" class="lmain" data-act="gotolib" data-tab="tv">
+        <span class="eyebrow">Watching · ${next ? 'next ' + next : showPct(sh) + '%'}</span>
+        <span class="ltitle">${esc(sh.title)}</span>
+        <span class="progress" role="img" aria-label="${showPct(sh)}% watched"><span style="width:${showPct(sh)}%"></span></span>
+      </button>
+      <button type="button" class="addbtn" data-act="tvplus" data-id="${sh.id}" aria-label="Watched an episode of ${esc(sh.title)}">${svg('plus',18,2.4)}</button>
+    </div>`;
+  }
+  return h + `</section>`;
+}
+
+function historyList(kind){
+  const items = state.media.filter(m => m.kind === kind).sort(sortMedia).slice(0,10);
+  return `<div class="history">${items.map(entryHtml).join('')}</div>`;
+}
+function entryHtml(m){
+  return `<div class="entry">${thumb(m, m.kind)}
+    <div class="body">
+      <div class="hrow"><strong>${esc(m.title)}</strong>${stars(m.rating)}<span class="muted small">${fmtLong(m.date)}</span></div>
+      ${m.review ? `<p class="review">${esc(m.review)}</p>` : ''}
+      <div class="actions">
+        <button type="button" class="textbtn sm" data-act="editmedia" data-id="${m.id}">Edit</button>
+        ${m.cover ? `<button type="button" class="textbtn sm" data-act="nocover" data-id="${m.id}">Remove cover</button>`
+                  : `<button type="button" class="textbtn sm" data-act="findcover" data-id="${m.id}">Find cover</button>`}
+        <button type="button" class="textbtn sm danger" data-act="delmedia" data-id="${m.id}">Remove</button>
+      </div>
+    </div></div>`;
+}
+
+/* ---------- dialogs ---------- */
+const dlg = document.getElementById('dlg');
+function openDialog(html){
+  dlg.innerHTML = html;
+  if(!dlg.open) dlg.showModal();
+  const f = dlg.querySelector('input:not([type=radio]):not([type=hidden]),select,textarea');
+  if(f) f.focus();
+}
+function closeDialog(){ if(dlg.open) dlg.close(); }
+
+function openMedia({kind, title='', cover='', date='', rating=0, review='', entryId='', wantId='', readingId='', showId=''}){
+  const heads = {movie:'Log a movie', book:'Log a book', album:'Album of the week', show:'Finished a show'};
+  const ph = {movie:'Film title', book:'Book title', album:'Album and artist', show:'Show title'};
+  const u = safeUrl(cover);
+  const starInputs = [5,4,3,2,1].map(n =>
+    `<input type="radio" name="rating" id="star${n}" value="${n}"${rating === n ? ' checked' : ''}><label for="star${n}"><span class="vh">${n} star${n === 1 ? '' : 's'}</span></label>`).join('');
+  openDialog(`<form id="mediaForm" data-kind="${kind}" data-entry="${entryId}" data-want="${wantId}" data-reading="${readingId}" data-show="${showId}" data-cover="${esc(u)}">
+    <h2 id="dlgTitle">${entryId ? 'Edit ' + MEDIA_LABEL[kind].toLowerCase() : heads[kind]}</h2>
+    ${u ? `<div class="dlgcover">${thumb({cover:u}, kind)}<span class="muted small">Cover found</span></div>` : ''}
+    <label class="field"><span>Title</span><input name="title" value="${esc(title)}" placeholder="${ph[kind]}" required maxlength="120"></label>
+    <label class="field"><span>${kind === 'album' ? 'Week of' : kind === 'movie' ? 'Watched on' : 'Finished on'}</span><input name="date" type="date" value="${date || todayStr()}"></label>
+    <fieldset class="stars"><legend class="vh">Rating</legend>
+      <span class="muted small" style="font-weight:600;margin-right:4px">Rating</span>
+      <span class="starset">${starInputs}</span>
+      <input type="radio" name="rating" id="star0" value="0"${rating ? '' : ' checked'} class="vh"><label for="star0" class="textbtn sm" style="display:inline-flex;align-items:center">Clear</label>
+    </fieldset>
+    <label class="field"><span>Your thoughts</span><textarea name="review" rows="4" placeholder="What did you think?">${esc(review)}</textarea></label>
+    <div class="formrow" style="justify-content:flex-end">
+      <button class="btn alt" type="button" data-act="closedlg">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>`);
+}
+
+function tapOptions(sel){ return TAPS.map(m => `<option value="${m}"${m === sel ? ' selected' : ''}>${fmtMin(m)}</option>`).join(''); }
+function openHabit(h){
+  openDialog(`<form id="habitEdit" data-id="${h.id}">
+    <h2 id="dlgTitle">Edit habit</h2>
+    <label class="field"><span>Name</span><input name="name" value="${esc(h.name)}" required maxlength="60"></label>
+    <div class="formrow" style="margin-bottom:12px;align-items:flex-end">
+      <label class="field" style="margin:0"><span>How often</span><select name="type"><option value="daily"${h.type === 'daily' ? ' selected' : ''}>Daily</option><option value="weekly"${h.type === 'weekly' ? ' selected' : ''}>Weekly</option></select></label>
+      <label class="field" style="margin:0"><span>Times a week</span><input name="target" type="number" min="1" max="7" value="${h.type === 'weekly' ? h.target : 3}" style="width:90px"></label>
+      <label class="field" style="margin:0"><span>Each tap adds</span><select name="tap">${tapOptions(tapOf(h))}</select></label>
+    </div>
+    <p class="muted small" style="margin:0 0 12px">"Times a week" only applies to weekly habits.</p>
+    <div class="formrow" style="justify-content:flex-end">
+      <button class="btn alt" type="button" data-act="closedlg">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>`);
+}
+
+function openPage(id){
+  const r = state.reading.find(x => x.id === id); if(!r) return;
+  openDialog(`<form id="pageForm" data-id="${id}">
+    <h2 id="dlgTitle">${esc(r.title)}</h2>
+    <label class="field"><span>Page you're on${r.pages ? ` (of ${r.pages})` : ''}</span><input name="page" type="number" min="0" ${r.pages ? `max="${r.pages}"` : ''} value="${r.page || 0}" inputmode="numeric"></label>
+    <div class="formrow" style="justify-content:space-between">
+      <button class="btn alt" type="button" data-act="finishread" data-id="${id}">Finished it</button>
+      <span class="formrow"><button class="btn alt" type="button" data-act="closedlg">Cancel</button><button class="btn" type="submit">Save</button></span>
+    </div>
+  </form>`);
+}
+
+/* ---------- Calendar ---------- */
+function viewCal(){
+  const first = parse(ui.calMonth), y = first.getFullYear(), mo = first.getMonth();
+  const lead = (first.getDay()+6) % 7, days = new Date(y, mo+1, 0).getDate();
+  const t = todayStr(), s = ui.selDate;
+  let cells = '';
+  for(let i = 0; i < lead; i++) cells += '<div class="cday blank"></div>';
+  for(let d = 1; d <= days; d++){
+    const ds = fmt(new Date(y, mo, d));
+    const done = state.habits.filter(x => doneOn(x,ds));
+    const media = state.media.filter(x => x.date === ds);
+    const pl = state.plans.filter(p => p.date === ds).length, rest = restOn(ds);
+    cells += `<button type="button" class="cday${ds === t ? ' today' : ''}${ds === s ? ' sel' : ''}${rest ? ' rest' : ''}" data-act="day" data-date="${ds}"
+        aria-label="${parse(ds).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'})}${rest ? ', rest day' : ''}"${ds === s ? ' aria-pressed="true"' : ''}>
+      <span class="dn">${d}</span>
+      <span class="cdots">${done.map(x => `<i style="background:${hc(x).c}"></i>`).join('')}${media.map(x => `<i class="sq" style="background:${mc(x.kind).c}"></i>`).join('')}</span>
+      ${rest ? '<span class="pl">Rest</span>' : ''}${pl ? `<span class="pl">${pl} planned</span>` : ''}
+    </button>`;
+  }
+  const doneList = state.habits.filter(x => doneOn(x,s));
+  const mediaDone = state.media.filter(x => x.date === s);
+  const doneHtml = doneList.map(x => `<div class="line"><i style="background:${hc(x).c}"></i>${esc(x.name)} <span class="muted">${fmtMin(minsOn(x,s))}</span></div>`).join('')
+    + mediaDone.map(x => `<div class="line"><i class="sq" style="background:${mc(x.kind).c}"></i>${MEDIA_LABEL[x.kind]}: ${esc(x.title)} ${stars(x.rating)}</div>`).join('');
+  const wk = weekStart(s), rest = restOn(s);
+  const dayPhotos = state.photos.filter(x => x.added === s);
+  const weekly = visibleHabits().filter(x => x.type === 'weekly');
+  const plans = state.plans.filter(q => q.date === s);
+  let p = `<section class="card">
+    <div class="sechead"><h2>${parse(s).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>
+      <button type="button" class="btn alt sm" data-act="restday" data-date="${s}" aria-pressed="${rest}">${rest ? 'Remove rest day' : 'Mark as rest day'}</button></div>
+    ${rest ? '<p class="muted small" style="margin:6px 0 0">Rest day: streaks and targets skip this day.</p>' : ''}
+    <h4>Done</h4>${(doneHtml + (dayPhotos.length ? `<div class="line">${svg('camera',16,2)} ${dayPhotos.length} photo${dayPhotos.length === 1 ? '' : 's'} added, ${dayPhotos.filter(x => x.edited).length} edited</div>` : '')) || '<div class="muted small">Nothing logged.</div>'}`;
+  if(weekly.length) p += `<h4>That week</h4>` + weekly.map(x => `<div class="line"><i style="background:${hc(x).c}"></i>${esc(x.name)} <span class="muted">${inRange(x, wk, addDays(wk,6)).c} of ${x.target}</span></div>`).join('');
+  p += `<h4>Planned</h4>` + (plans.length
+    ? plans.map(q => `<div class="line">${esc(q.text)} <button type="button" class="textbtn sm danger" data-act="delplan" data-id="${q.id}">Remove</button></div>`).join('')
+    : '<div class="muted small">Nothing planned.</div>');
+  p += `<form id="planForm" class="formrow" style="margin-top:10px">
+      <label class="vh" for="planText">Plan something for this day</label>
+      <input id="planText" name="text" placeholder="Plan something for this day" required maxlength="120" style="flex:1;min-width:160px">
+      <button class="btn alt" type="submit">Add plan</button>
+    </form></section>`;
+  return `<div class="pagehead"><h1>Calendar</h1></div>
+    <section class="card calnav">
+      <button type="button" class="iconbtn" data-act="prevm" aria-label="Previous month">${svg('left',20,2.2)}</button>
+      <strong>${first.toLocaleDateString(LOCALE,{month:'long',year:'numeric'})}</strong>
+      <button type="button" class="iconbtn" data-act="nextm" aria-label="Next month">${svg('right',20,2.2)}</button>
+    </section>
+    <div class="cgrid">${DAY_SHORT.map(w => `<div class="cwd">${w}</div>`).join('')}${cells}</div>
+    <div class="muted small">Circles are habits done. Squares are albums, movies and books logged.</div>
+    ${p}`;
+}
+
+/* ---------- Stats ---------- */
+function range(){
+  const t = todayStr();
+  if(ui.period === 'week'){ const a = addDays(weekStart(t), ui.offset*7), b = addDays(a,6); return {a, b, label:rangeLabel(a,b)}; }
+  if(ui.period === 'month'){
+    const d = parse(t); d.setDate(1); d.setMonth(d.getMonth() + ui.offset);
+    return {a:fmt(d), b:fmt(new Date(d.getFullYear(), d.getMonth()+1, 0)), label:d.toLocaleDateString(LOCALE,{month:'long',year:'numeric'})};
+  }
+  const y = parse(t).getFullYear() + ui.offset;
+  return {a:`${y}-01-01`, b:`${y}-12-31`, label:String(y), year:y};
+}
+function activeDays(h, a, b){ let n = 0; for(let d = a; d <= b; d = addDays(d,1)) if(!excused(h,d)) n++; return n; }
+function viewStats(){
+  const r = range(), {a, b, label} = r, t = todayStr(), end = b < t ? b : t;
+  let rows = '', totC = 0, totM = 0;
+  for(const x of visibleHabits()){
+    const {c, m} = inRange(x, a, b); totC += c; totM += m;
+    const start = startOf(x) > a ? startOf(x) : a;
+    let expected = 0;
+    if(start <= end){ const days = activeDays(x, start, end); expected = x.type === 'daily' ? days : Math.round(x.target*days/7*10)/10; }
+    const pct = expected > 0 ? Math.min(100, Math.round(c/expected*100)) : 0;
+    const cur = currentStreak(x), best = bestStreak(x);
+    rows += `<section class="card">
+      <div class="formrow"><span class="dot" style="background:${hc(x).c}"></span><h2 style="flex:1">${esc(x.name)}${isPaused(x) ? '<span class="tag">Paused</span>' : ''}</h2><span class="small">${c}${expected ? ` / ${expected}` : ''}</span></div>
+      <div class="bar" role="img" aria-label="${pct}% of target"><span style="width:${pct}%;background:${hc(x).c}"></span></div>
+      <div class="muted small">${expected ? pct + '% of target' : 'Nothing due yet'} · ${fmtMin(m)} tracked</div>
+      <div class="streakline"><span>${svg('flame',14,2.2)} Current streak <b>${unit(x, cur)}</b></span><span>Best <b>${unit(x, best)}</b></span></div>
+      ${r.year ? heatmap(x, r.year) : ''}
+    </section>`;
+  }
+  if(!visibleHabits().length) rows = `<div class="card muted">Add habits in Manage to see stats here.</div>`;
+  else rows += `<div class="muted small">Total: ${totC} check-ins · ${fmtMin(totM)} tracked. Rest days and paused days are left out of targets.</div>`;
+  return `<div class="pagehead"><h1>Stats</h1></div>
+    <div class="seg" role="group" aria-label="Period">${['week','month','year'].map(p =>
+      `<button type="button" data-act="period" data-p="${p}" class="${ui.period === p ? 'sel' : ''}" aria-pressed="${ui.period === p}">${p[0].toUpperCase() + p.slice(1)}</button>`).join('')}</div>
+    <section class="card calnav">
+      <button type="button" class="iconbtn" data-act="navp" aria-label="Previous ${ui.period}">${svg('left',20,2.2)}</button>
+      <strong>${label}</strong>
+      <button type="button" class="iconbtn" data-act="navn" aria-label="Next ${ui.period}">${svg('right',20,2.2)}</button>
+    </section>${rows}`;
+}
+
+function heatmap(h, y){
+  const c = hc(h).c, s = P().vars.surface, cellBg = P().vars.cell;
+  const jan1 = `${y}-01-01`, dec31 = `${y}-12-31`, t = todayStr(), start = weekStart(jan1);
+  const levels = [cellBg, mixHex(c, s, .35), mixHex(c, s, .58), mixHex(c, s, .8), c];
+  let cells = '', months = '', days = 0, mins = 0;
+  for(let mth = 0; mth < 12; mth++){
+    const col = Math.floor(daysBetween(start, `${y}-${pad(mth+1)}-01`) / 7) + 1;
+    months += `<span style="grid-column:${col} / span 4;grid-row:1">${new Date(y, mth, 1).toLocaleDateString(LOCALE,{month:'short'})}</span>`;
+  }
+  for(let d = jan1; d <= dec31; d = addDays(d,1)){
+    const col = Math.floor(daysBetween(start, d) / 7) + 1, row = (parse(d).getDay()+6) % 7 + 2;
+    const m = minsOn(h,d), done = doneOn(h,d);
+    if(done){ days++; mins += m; }
+    let cls = '', bg = '', tip;
+    if(d > t){ cls = ' class="f"'; tip = fmtLong(d); }
+    else{
+      const lv = !done ? 0 : m <= 30 ? 1 : m <= 60 ? 2 : m <= 120 ? 3 : 4;
+      bg = `background:${levels[lv]};`;
+      tip = `${fmtLong(d)}: ${done ? fmtMin(m) : restOn(d) ? 'rest day' : pausedOn(h,d) ? 'paused' : 'not done'}`;
+    }
+    cells += `<i${cls} style="grid-column:${col};grid-row:${row};${bg}" title="${tip}"></i>`;
+  }
+  return `<div class="heatwrap"><div class="heat" role="img" aria-label="${esc(h.name)} in ${y}: done on ${days} days, ${fmtMin(mins)} in total">${months}${cells}</div></div>
+    <div class="legend" aria-hidden="true">Less ${levels.map(l => `<i style="background:${l}"></i>`).join('')} More</div>`;
+}
+
+/* ---------- Photos: storage ---------- */
+// Photos are stored on this device in IndexedDB (localStorage is far too small). The list in `state.photos`
+// is a light index (id, day added, edited) so counts and streaks work without loading any images.
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('habit-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('photos', {keyPath:'id'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('photos', mode), req = fn(t.objectStore('photos'));
+    t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }); };
+  return { get: id => tx('readonly', st => st.get(id)), put: rec => tx('readwrite', st => st.put(rec)),
+           del: id => tx('readwrite', st => st.delete(id)), keys: () => tx('readonly', st => st.getAllKeys()) };
+})();
+const thumbUrls = new Map();
+function dropThumb(id){ const u = thumbUrls.get(id); if(u){ URL.revokeObjectURL(u); thumbUrls.delete(id); } }
+async function thumbUrl(id){
+  if(thumbUrls.has(id)) return thumbUrls.get(id);
+  const rec = await idb.get(id).catch(() => null);
+  if(!rec || !rec.thumb) return '';
+  const u = URL.createObjectURL(rec.thumb); thumbUrls.set(id, u); return u;
+}
+function hydrateThumbs(){
+  document.querySelectorAll('img[data-photo]:not([src])').forEach(img => {
+    thumbUrl(img.dataset.photo).then(u => { if(u) img.src = u; });
+  });
+}
+function emptyPhotoTrash(){
+  if(!state.photoTrash || !state.photoTrash.length) return;
+  const ids = state.photoTrash; state.photoTrash = []; save();
+  ids.forEach(id => { dropThumb(id); idb.del(id).catch(() => {}); delete S.thumbs[id]; delete S.thumbHave[id]; });
+  if(signedIn()) sb('/storage/v1/object/photos', {method:'DELETE', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prefixes:ids.map(id => `${S.userId}/${id}.jpg`)})}).catch(() => {});
+  saveSync();
+}
+async function reconcilePhotos(){
+  // Recover any stored photo missing from the index (e.g. if the app closed mid-save).
+  try{
+    const keys = await idb.keys(), known = new Set(state.photos.map(p => p.id));
+    const missing = keys.filter(k => !known.has(k));
+    for(const id of missing){
+      const r = await idb.get(id);
+      if(r) state.photos.push({id, added:r.added, at:r.at, edited:!!r.edited});
+    }
+    if(missing.length){ save(); render(); }
+  }catch(e){}
+}
+function showStorageUse(){
+  const el = document.getElementById('storageUse');
+  if(!el || !(navigator.storage && navigator.storage.estimate)) return;
+  navigator.storage.estimate().then(e => { el.textContent = `Using about ${Math.max(1, Math.round((e.usage || 0) / 1048576))} MB on this device.`; }).catch(() => {});
+}
+
+/* ---------- Photos: images ---------- */
+async function decodeImage(blob){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(blob, {imageOrientation:'from-image'}); }catch(e){} }
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = () => { URL.revokeObjectURL(u); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('This image format is not supported here')); };
+    img.src = u;
+  });
+}
+function scaledCanvas(src, max){
+  const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, k = Math.min(1, max / Math.max(sw, sh));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+const toJpeg = (c, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', q));
+
+const DEFAULT_EDITS = {bright:0, contrast:0, sat:0, warm:0, fade:0, vignette:0, aspect:'orig', zoom:1, px:0, py:0, rot:0, flip:false, filter:'none'};
+const ADJUST_KEYS = ['bright','contrast','sat','warm','fade','vignette'];
+const ASPECTS = {orig:null, square:1, '4:5':4/5, '3:2':3/2, '16:9':16/9, '9:16':9/16};
+const FILTERS = {none:['Original',{}], vivid:['Vivid',{contrast:20, sat:35}], warm:['Warm',{warm:35, sat:10, bright:4}],
+  cool:['Cool',{warm:-35, contrast:8}], mono:['Mono',{sat:-100}], noir:['Noir',{sat:-100, contrast:45, bright:-6, vignette:30}],
+  fade:['Faded',{fade:50, contrast:-15, sat:-20}], film:['Film',{fade:25, warm:15, contrast:12, sat:-10, vignette:35}]};
+const isEdited = e => !!e && JSON.stringify(Object.keys(DEFAULT_EDITS).map(k => e[k])) !== JSON.stringify(Object.keys(DEFAULT_EDITS).map(k => DEFAULT_EDITS[k]));
+
+function adjustPixels(img, e){
+  const d = img.data, w = img.width, h = img.height;
+  const b = e.bright / 100 * 60, cf = 1 + e.contrast / 100 * 0.8, s = 1 + e.sat / 100, wm = e.warm / 100 * 30, fd = e.fade / 100, vg = e.vignette / 100;
+  const lut = new Uint8ClampedArray(256);
+  for(let v = 0; v < 256; v++){ let x = (v - 128) * cf + 128 + b; x = x * (1 - 0.25 * fd) + 45 * fd; lut[v] = x; }
+  const cx = w / 2, cy = h / 2, md = Math.sqrt(cx * cx + cy * cy);
+  for(let y = 0; y < h; y++){
+    const dy = y - cy;
+    for(let x = 0; x < w; x++){
+      const i = (y * w + x) * 4;
+      let r = d[i], g = d[i+1], bl = d[i+2];
+      if(s !== 1){ const gr = 0.299 * r + 0.587 * g + 0.114 * bl; r = gr + (r - gr) * s; g = gr + (g - gr) * s; bl = gr + (bl - gr) * s; }
+      r += wm; bl -= wm;
+      r = lut[r < 0 ? 0 : r > 255 ? 255 : r | 0]; g = lut[g < 0 ? 0 : g > 255 ? 255 : g | 0]; bl = lut[bl < 0 ? 0 : bl > 255 ? 255 : bl | 0];
+      if(vg){ const dx = x - cx, t = Math.max(0, (Math.sqrt(dx * dx + dy * dy) / md - 0.35) / 0.65), f = 1 - vg * 0.7 * t * t * (3 - 2 * t); r *= f; g *= f; bl *= f; }
+      d[i] = r; d[i+1] = g; d[i+2] = bl;
+    }
+  }
+}
+// Crop, rotate, flip and adjust `src` (the untouched original) into a new canvas no bigger than maxSide.
+function renderEdit(src, e, maxSide){
+  const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, rot = ((e.rot % 360) + 360) % 360;
+  const W = rot % 180 ? sh : sw, H = rot % 180 ? sw : sh;
+  const ar = ASPECTS[e.aspect] || W / H;
+  let cw, ch; if(W / H > ar){ ch = H; cw = H * ar; } else { cw = W; ch = W / ar; }
+  cw /= e.zoom || 1; ch /= e.zoom || 1;
+  const slackX = (W - cw) / 2, slackY = (H - ch) / 2;
+  const cx = W / 2 + (e.px || 0) * slackX, cy = H / 2 + (e.py || 0) * slackY;
+  const k = Math.min(1, maxSide / Math.max(cw, ch));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cw * k)); c.height = Math.max(1, Math.round(ch * k));
+  const ctx = c.getContext('2d');
+  ctx.save();
+  ctx.scale(k, k); ctx.translate(-(cx - cw / 2), -(cy - ch / 2));
+  ctx.translate(W / 2, H / 2); if(e.flip) ctx.scale(-1, 1); ctx.rotate(rot * Math.PI / 180);
+  ctx.drawImage(src, -sw / 2, -sh / 2);
+  ctx.restore();
+  if(ADJUST_KEYS.some(key => e[key])){ const id = ctx.getImageData(0, 0, c.width, c.height); adjustPixels(id, e); ctx.putImageData(id, 0, 0); }
+  c.geom = {cw, ch, slackX, slackY};
+  return c;
+}
+
+async function importPhotos(files){
+  files = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name));
+  if(!files.length) return;
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  showToast(`Adding ${files.length} photo${files.length === 1 ? '' : 's'}…`, false);
+  let added = 0, failed = 0;
+  for(const f of files){
+    try{
+      const img = await decodeImage(f);
+      const big = scaledCanvas(img, 2560);
+      const original = await toJpeg(big, 0.9);
+      const thumb = await toJpeg(renderEdit(big, DEFAULT_EDITS, 480), 0.82);
+      if(img.close) img.close();
+      const id = uid(), at = Date.now(), added_ = todayStr();
+      await idb.put({id, original, thumb, edits:null, edited:false, w:big.width, h:big.height, added:added_, at, caption:''});
+      state.photos.push({id, added:added_, at, edited:false, v:at, caption:''});
+      S.thumbHave[id] = at;
+      added++;
+    }catch(err){ failed++; }
+  }
+  save(); render();
+  const w = photoWeek(weekStart(todayStr()));
+  showToast(added ? `Added ${added} photo${added === 1 ? '' : 's'}: ${w.taken} of ${goalOf()} this week${failed ? ` (${failed} couldn't be read)` : ''}`
+                  : `Couldn't read ${failed === 1 ? 'that photo' : 'those photos'}. Try a JPEG or PNG.`, false);
+}
+
+/* ---------- Photos: goal and encouragement ---------- */
+const PROMPTS = ['Reflections','Something blue','Shadows','Morning light','Textures','Lines that lead somewhere','Through a window',
+  'What you ate today','Something red','Symmetry','Looking up','Looking down','Hands at work','A doorway','Signs and letters',
+  'Something old','Something new','Patterns','A silhouette','Golden hour','Lights after dark','Water','Close-up details','Less is more',
+  'Motion','Framed by nature','A street corner','Coffee','Stairs','Wheels','The sky today','Rain or puddles','Green','Yellow',
+  'Light and dark','Your view right now','Something round','Repetition','A tiny thing','Your favourite place','Steam or smoke',
+  'Leaves','Glass','Strangers from behind','Colour clash','Numbers','Reflections in a window','A long shadow','Your shoes','Bokeh',
+  'Something that made you smile','Corners','Clouds','Night sky','The colour of today','A ritual','Empty spaces'];
+const goalOf = () => Math.max(1, parseInt(state.photoGoal) || 24);
+function ideaOfDay(){ const t = todayStr(), n = daysBetween(`${t.slice(0,4)}-01-01`, t) + (ui.ideaShift || 0); return PROMPTS[((n % PROMPTS.length) + PROMPTS.length) % PROMPTS.length]; }
+function photoWeek(ws){
+  const we = addDays(ws, 6), items = state.photos.filter(x => x.added >= ws && x.added <= we).sort((a,b) => b.at - a.at);
+  return {items, taken:items.length, edited:items.filter(x => x.edited).length};
+}
+function photoWeeksHit(a, b){ let n = 0; for(let ws = weekStart(a); ws <= b; ws = addDays(ws, 7)) if(photoWeek(ws).edited >= goalOf()) n++; return n; }
+function photoStreak(){
+  if(!state.photos.length) return 0;
+  const first = weekStart(state.photos.map(x => x.added).sort()[0]);
+  let ws = weekStart(todayStr()), n = 0, g = 0;
+  if(photoWeek(ws).edited < goalOf()) ws = addDays(ws, -7);
+  while(ws >= first && g++ < 520){ if(photoWeek(ws).edited >= goalOf()) n++; else break; ws = addDays(ws, -7); }
+  return n;
+}
+function photoNudge(){
+  const t = todayStr(), ws = weekStart(t), w = photoWeek(ws), goal = goalOf();
+  const day = daysBetween(ws, t) + 1, left = 8 - day;
+  const toTake = Math.max(0, goal - w.taken), toEdit = Math.max(0, goal - w.edited), waiting = w.taken - w.edited;
+  const expected = Math.round(goal * day / 7);
+  let msg, pace;
+  if(w.edited >= goal){ msg = `Goal met: ${w.edited} photos edited this week. Anything more is a bonus.`; pace = 'Goal met'; }
+  else{
+    if(toTake > 0) msg = left > 1 ? `Take ${toTake} more, about ${Math.ceil(toTake / left)} a day, to reach ${goal} by Sunday.` : `Take ${toTake} more today to reach ${goal}.`;
+    else msg = `All ${goal} taken. Edit ${toEdit} more to finish the week.`;
+    if(waiting > 0 && toTake > 0) msg += ` ${waiting} ${waiting === 1 ? 'is' : 'are'} waiting to be edited.`;
+    pace = w.taken >= expected ? 'On track' : `${expected - w.taken} behind pace`;
+  }
+  return {w, goal, msg, pace, waiting};
+}
+function photoRing(w, goal, size){
+  const a = Math.round(Math.min(1, w.taken / goal) * 360), b = Math.round(Math.min(1, w.edited / goal) * 360);
+  return `<span class="pring" role="img" aria-label="${w.taken} of ${goal} taken, ${w.edited} of ${goal} edited"
+    style="--rs:${size}px;--a:${a}deg;--b:${b}deg;--ca:${mc('album').c};--cb:${P().vars.accent};--track:${P().vars.cell}">
+    <span><span><span><b>${w.edited}</b><small>of ${goal}<br>edited</small></span></span></span></span>`;
+}
+const legend = w => `<div class="plegend"><span><i style="background:${mc('album').c}"></i>${w.taken} taken</span><span><i style="background:${P().vars.accent}"></i>${w.edited} edited</span></div>`;
+function photoTile(x){
+  return `<button type="button" class="ph" data-act="editphoto" data-id="${x.id}" aria-label="${x.edited ? 'Edited photo' : 'Photo to edit'} from ${fmtShort(x.added)}. Open editor">
+    <img data-photo="${x.id}" alt="">${x.edited ? `<span class="badge ok">${svg('check',12,3)}</span>` : '<span class="badge">Edit</span>'}</button>`;
+}
+function photoButtons(waiting){
+  return `<div class="formrow" style="margin-top:10px">
+    <button type="button" class="btn sm" data-act="pickphotos" data-cam="1">${svg('camera',16,2.2)} Take a photo</button>
+    <button type="button" class="btn alt sm" data-act="pickphotos">Add photos</button>
+    ${waiting ? `<button type="button" class="btn alt sm" data-act="editnext">Edit next (${waiting})</button>` : ''}</div>`;
+}
+function photoCard(){
+  const n = photoNudge(), streak = photoStreak();
+  return `<section class="card photocard" aria-labelledby="photoHead">
+    <div class="sechead"><h2 id="photoHead">Photos this week</h2><span class="muted small">${n.pace}${streak ? ` · ${streak}-week streak` : ''}</span></div>
+    <div class="photorow">${photoRing(n.w, n.goal, 104)}
+      <div class="txt"><p class="small" style="margin:0">${n.msg}</p>${legend(n.w)}
+        <p class="muted small" style="margin:8px 0 0">Today's idea: <b style="color:var(--ink)">${ideaOfDay()}</b></p>
+        ${photoButtons(n.waiting)}</div></div>
+    ${n.w.items.length ? `<div class="pgrid strip">${n.w.items.slice(0, 6).map(photoTile).join('')}</div>` : ''}
+  </section>`;
+}
+function viewPhotos(){
+  const n = photoNudge(), streak = photoStreak(), ws = weekStart(todayStr());
+  let earlier = '';
+  const weeks = [...new Set(state.photos.map(x => weekStart(x.added)))].filter(w => w < ws).sort().reverse().slice(0, ui.photoWeeks || 6);
+  for(const w of weeks){
+    const pw = photoWeek(w), met = pw.edited >= n.goal;
+    earlier += `<div class="weekhead"><strong>${rangeLabel(w, addDays(w, 6))}</strong>
+      <span class="muted small">${met ? svg('check',14,2.6) + ' ' : ''}${pw.edited} of ${n.goal} edited · ${pw.taken} taken</span></div>
+      <div class="pgrid">${pw.items.map(photoTile).join('')}</div>`;
+  }
+  const totalWeeks = new Set(state.photos.map(x => weekStart(x.added)).filter(w => w < ws)).size;
+  return `<div class="pagehead"><h1>Photos</h1></div>
+    <section class="card">
+      <div class="sechead"><h2>This week: ${rangeLabel(ws, addDays(ws, 6))}</h2><span class="muted small">${n.pace}${streak ? ` · ${streak}-week streak` : ''}</span></div>
+      <div class="photorow">${photoRing(n.w, n.goal, 132)}
+        <div class="txt"><p style="margin:0">${n.msg}</p>${legend(n.w)}${photoButtons(n.waiting)}</div></div>
+      <div class="idea">${svg('camera',18,2)}<span class="muted small">Today's idea</span><b>${ideaOfDay()}</b>
+        <button type="button" class="textbtn sm" data-act="newidea" style="margin-left:auto">Another idea</button></div>
+      ${n.w.items.length ? `<div class="pgrid">${n.w.items.map(photoTile).join('')}</div>` : '<p class="muted small" style="margin:12px 0 0">No photos yet this week. Take your first one.</p>'}
+    </section>
+    ${earlier ? `<section class="card"><h2>Earlier weeks</h2>${earlier}
+      ${totalWeeks > weeks.length ? '<button type="button" class="btn alt sm" data-act="morephotos" style="margin-top:14px">Show more weeks</button>' : ''}</section>` : ''}
+    <section class="card">
+      <h2>Weekly goal</h2>
+      <div class="formrow" style="margin-top:10px">
+        <label class="vh" for="goalIn">Photos a week</label>
+        <input id="goalIn" type="number" min="1" max="200" value="${n.goal}" style="width:90px" inputmode="numeric">
+        <span class="muted small">photos a week, taken and edited</span>
+      </div>
+      <p class="muted small" id="storageUse" style="margin:10px 0 0"></p>
+      <p class="muted small" style="margin:4px 0 0">Photos stay on this device. Keep the app on your Dock or Home Screen so Safari doesn't clear them.</p>
+    </section>`;
+}
+
+/* ---------- Photos: editor ---------- */
+const canShareFiles = () => !finePointer.matches && !!(navigator.canShare && navigator.share);
+async function openEditor(id){
+  const rec = await idb.get(id).catch(() => null);
+  if(!rec){ showToast("Couldn't open that photo", false); return; }
+  if(!rec.original){
+    ui.ed = {id, rec, remote:true};
+    const u = await thumbUrl(id);
+    openDialog(`<div class="edhead"><h2 id="dlgTitle">Photo</h2><span class="muted small">${fmtLong(rec.added)}</span>
+        <button type="button" class="iconbtn" data-act="closedlg" aria-label="Close">${svg('x',20,2.2)}</button></div>
+      <div class="edstage">${u ? `<img src="${u}" alt="${esc(rec.caption || 'Synced photo preview')}" style="max-width:100%;max-height:60vh;border-radius:8px;display:block">` : ''}</div>
+      ${rec.caption ? `<p style="margin:10px 0 0">${esc(rec.caption)}</p>` : ''}
+      <p class="muted small" style="margin:10px 0 0">This is a small synced preview. The full photo and the editor are on the device you took it with.</p>
+      <div class="formrow edfoot"><button type="button" class="textbtn danger" data-act="delphoto">Delete everywhere</button><button type="button" class="btn" data-act="closedlg">Done</button></div>`);
+    return;
+  }
+  let full;
+  try{ full = await decodeImage(rec.original); }catch(e){ showToast("Couldn't open that photo", false); return; }
+  ui.ed = {id, rec, full, preview:scaledCanvas(full, 1400), edits:Object.assign({}, DEFAULT_EDITS, rec.edits || {}), tab:'adjust'};
+  dlg.classList.add('editor');
+  openDialog(`<div class="edhead"><h2 id="dlgTitle">Edit photo</h2><span class="muted small">${fmtLong(rec.added)}</span>
+      <button type="button" class="iconbtn" data-act="closedlg" aria-label="Close without saving">${svg('x',20,2.2)}</button></div>
+    <div class="edbody">
+      <div class="edstage"><canvas id="edCanvas" role="img" aria-label="Photo preview. Drag to reposition the crop."></canvas></div>
+      <div>
+        <div class="seg" role="group" aria-label="Editing tools">${[['adjust','Adjust'],['crop','Crop'],['filters','Filters']].map(([k,l]) =>
+          `<button type="button" data-act="edtab" data-tab="${k}" class="${k === 'adjust' ? 'sel' : ''}" aria-pressed="${k === 'adjust'}">${l}</button>`).join('')}</div>
+        <div class="edtools" id="edTools" style="margin-top:12px">${toolsHtml()}</div>
+        <label class="field" style="margin-top:12px"><span>Caption</span><input id="edCaption" value="${esc(rec.caption || '')}" maxlength="140" placeholder="Optional"></label>
+      </div>
+    </div>
+    <div class="formrow edfoot">
+      <button type="button" class="textbtn danger" data-act="delphoto">Delete</button>
+      <span class="formrow">
+        <button type="button" class="btn alt" data-act="exportphoto">${canShareFiles() ? 'Share or save' : 'Download'}</button>
+        <button type="button" class="btn" data-act="savephoto">Save edit</button>
+      </span>
+    </div>`);
+  drawPreview();
+}
+function toolsHtml(){
+  const e = ui.ed.edits, tab = ui.ed.tab;
+  if(tab === 'crop') return `<div class="chips2" role="group" aria-label="Shape">${Object.keys(ASPECTS).map(k =>
+      `<button type="button" data-act="edaspect" data-v="${k}" class="${e.aspect === k ? 'sel' : ''}" aria-pressed="${e.aspect === k}">${k === 'orig' ? 'Original' : k === 'square' ? 'Square' : k}</button>`).join('')}</div>
+    <label class="slider" style="margin-top:10px"><span>Zoom</span><input type="range" min="100" max="300" value="${Math.round(e.zoom * 100)}" data-edit="zoom"><output id="out-zoom">${Math.round(e.zoom * 100)}%</output></label>
+    <div class="formrow" style="margin-top:6px">
+      <button type="button" class="iconbtn" data-act="edrot" data-v="-90" aria-label="Rotate left">${svg('rotl',20,2)}</button>
+      <button type="button" class="iconbtn" data-act="edrot" data-v="90" aria-label="Rotate right">${svg('rotr',20,2)}</button>
+      <button type="button" class="iconbtn" data-act="edflip" aria-label="Flip" aria-pressed="${!!e.flip}">${svg('flip',20,2)}</button>
+      <span class="muted small">Drag the photo to reposition.</span></div>`;
+  if(tab === 'filters') return `<div class="chips2" role="group" aria-label="Filters">${Object.entries(FILTERS).map(([k,[l]]) =>
+      `<button type="button" data-act="edfilter" data-v="${k}" class="${e.filter === k ? 'sel' : ''}" aria-pressed="${e.filter === k}">${l}</button>`).join('')}</div>
+    <p class="muted small" style="margin:10px 0 0">Pick a filter, then fine-tune it under Adjust.</p>`;
+  const sl = [['bright','Brightness',-100],['contrast','Contrast',-100],['sat','Saturation',-100],['warm','Warmth',-100],['fade','Fade',0],['vignette','Vignette',0]];
+  return sl.map(([k,l,min]) => `<label class="slider"><span>${l}</span><input type="range" min="${min}" max="100" value="${e[k]}" data-edit="${k}"><output id="out-${k}">${e[k]}</output></label>`).join('')
+    + `<button type="button" class="textbtn sm" data-act="edreset">Reset adjustments</button>`;
+}
+let previewQueued = false;
+function drawPreview(){
+  if(previewQueued) return; previewQueued = true;
+  requestAnimationFrame(() => {
+    previewQueued = false;
+    const cv = document.getElementById('edCanvas'); if(!cv || !ui.ed) return;
+    const out = renderEdit(ui.ed.preview, ui.ed.edits, 1400);
+    cv.width = out.width; cv.height = out.height; cv.getContext('2d').drawImage(out, 0, 0);
+    ui.ed.geom = out.geom;
+  });
+}
+function refreshTools(){
+  const t = document.getElementById('edTools'); if(t) t.innerHTML = toolsHtml();
+  dlg.querySelectorAll('[data-act="edtab"]').forEach(b => { const on = b.dataset.tab === ui.ed.tab; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+}
+async function savePhoto(){
+  const ed = ui.ed; if(!ed) return;
+  const caption = (document.getElementById('edCaption') || {}).value || '';
+  const edited = isEdited(ed.edits), rec = ed.rec;
+  try{
+    rec.thumb = await toJpeg(renderEdit(ed.full, ed.edits, 480), 0.82);
+    Object.assign(rec, {edits:edited ? Object.assign({}, ed.edits) : null, edited, caption, editedAt:Date.now()});
+    await idb.put(rec);
+  }catch(e){ showToast("Couldn't save the edit", false); return; }
+  dropThumb(ed.id);
+  const ix = state.photos.find(x => x.id === ed.id); if(ix) Object.assign(ix, {edited, v:rec.editedAt, caption});
+  S.thumbHave[ed.id] = rec.editedAt;
+  save(); closeDialog(); render();
+  const w = photoWeek(weekStart(todayStr()));
+  showToast(edited ? `Saved. ${w.edited} of ${goalOf()} edited this week` : 'Saved. Make an edit to count it towards your goal.', false);
+}
+async function exportPhoto(){
+  const ed = ui.ed; if(!ed) return;
+  const blob = await toJpeg(renderEdit(ed.full, ed.edits, 4096), 0.92);
+  const name = `photo-${ed.rec.added}-${ed.id.slice(0, 4)}.jpg`;
+  if(canShareFiles()){
+    const file = new File([blob], name, {type:'image/jpeg'});
+    if(navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name === 'AbortError') return; } }
+  }
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+  showToast('Downloaded ' + name, false);
+}
+dlg.addEventListener('close', () => {
+  dlg.classList.remove('editor');
+  if(ui.ed){ if(ui.ed.full && ui.ed.full.close) ui.ed.full.close(); ui.ed = null; }
+});
+// Drag the preview to move the crop.
+let drag = null;
+dlg.addEventListener('pointerdown', e => {
+  if(e.target.id !== 'edCanvas' || !ui.ed) return;
+  drag = {x:e.clientX, y:e.clientY}; e.target.setPointerCapture(e.pointerId);
+});
+dlg.addEventListener('pointermove', e => {
+  if(!drag || !ui.ed || !ui.ed.geom) return;
+  const g = ui.ed.geom, r = document.getElementById('edCanvas').getBoundingClientRect(), upp = g.cw / r.width, ed = ui.ed.edits;
+  if(g.slackX > 0.5) ed.px = Math.max(-1, Math.min(1, ed.px - (e.clientX - drag.x) * upp / g.slackX));
+  if(g.slackY > 0.5) ed.py = Math.max(-1, Math.min(1, ed.py - (e.clientY - drag.y) * upp / g.slackY));
+  drag = {x:e.clientX, y:e.clientY}; drawPreview();
+});
+['pointerup','pointercancel'].forEach(t => dlg.addEventListener(t, () => { drag = null; }));
+document.getElementById('camInput').addEventListener('change', e => { importPhotos(e.target.files); e.target.value = ''; });
+document.getElementById('addInput').addEventListener('change', e => { importPhotos(e.target.files); e.target.value = ''; });
+
+/* ---------- Sync (Supabase) ---------- */
+// Everything syncs as rows in one table: kind + id + data. Each device keeps a "shadow" of what the server
+// holds (canonical JSON), pushes only what differs, and pulls only what changed since it last looked.
+// Habit time is stored as one share per device per day, and the app adds the shares up, so taps on two
+// devices on the same day are never lost. Photos sync as small previews only.
+const SYNC_KEY = 'habit-tracker-sync';
+const SETUP_SQL = "-- Habit tracker: sync setup for Supabase.\n-- Paste this whole file into your project's SQL Editor and press Run. It is safe to run more than once.\n\n-- 1. One table holds everything the app syncs. Each row is one item (a habit, a review, a day's time, ...).\ncreate table if not exists public.records (\n  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,\n  kind       text not null,\n  id         text not null,\n  data       jsonb,\n  deleted    boolean not null default false,\n  updated_at timestamptz not null default clock_timestamp(),\n  primary key (user_id, kind, id)\n);\ncreate index if not exists records_user_updated on public.records (user_id, updated_at);\n\n-- Every change gets a fresh timestamp, so each device can ask for \"everything since I last looked\".\ncreate or replace function public.records_touch() returns trigger\nlanguage plpgsql as $$\nbegin\n  new.updated_at := clock_timestamp();\n  return new;\nend $$;\ndrop trigger if exists records_touch on public.records;\ncreate trigger records_touch before insert or update on public.records\n  for each row execute function public.records_touch();\n\n-- 2. Row-level security: you can only ever read or change your own rows.\nalter table public.records enable row level security;\ndrop policy if exists \"Own records only\" on public.records;\ncreate policy \"Own records only\" on public.records\n  for all to authenticated\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);\ngrant select, insert, update, delete on public.records to authenticated;\n\n-- 3. A private bucket for the small photo previews. Each account can only use its own folder.\ninsert into storage.buckets (id, name, public)\nvalues ('photos', 'photos', false)\non conflict (id) do nothing;\n\ndrop policy if exists \"Own photo previews: read\" on storage.objects;\ndrop policy if exists \"Own photo previews: add\" on storage.objects;\ndrop policy if exists \"Own photo previews: replace\" on storage.objects;\ndrop policy if exists \"Own photo previews: delete\" on storage.objects;\ncreate policy \"Own photo previews: read\" on storage.objects for select to authenticated\n  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy \"Own photo previews: add\" on storage.objects for insert to authenticated\n  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy \"Own photo previews: replace\" on storage.objects for update to authenticated\n  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy \"Own photo previews: delete\" on storage.objects for delete to authenticated\n  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);\n";
+// This app's own Supabase project (the publishable key is meant to be public: row-level security protects the data).
+const DEFAULT_SYNC = {"url": "https://fnwdtiwgcijktxrolkmc.supabase.co", "key": "sb_publishable_xu65_gQuTV4gxFtirUTD3g_4UJKEtjp"};
+const COLLECTIONS = {habit:'habits', media:'media', want:'wants', reading:'reading', show:'shows', plan:'plans'};
+let S = loadSync();
+let syncTimer = null, syncing = false, syncAgain = false, applyingRemote = false;
+function loadSync(){
+  const d = {url:'', key:'', session:null, userId:null, email:'', cursor:null, shadow:{}, parts:{}, thumbs:{}, thumbHave:{}, needThumbs:{}, lastSync:0, error:null, device:''};
+  try{ Object.assign(d, JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); }catch(e){}
+  if(!d.device) d.device = uid() + uid();
+  if(!d.url && !d.key && !d.custom && DEFAULT_SYNC){ d.url = DEFAULT_SYNC.url; d.key = DEFAULT_SYNC.key; }
+  return d;
+}
+function saveSync(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(S)); }catch(e){} }
+const signedIn = () => !!(S.url && S.key && S.session && S.session.access_token);
+function scheduleSync(delay){
+  if(applyingRemote || !signedIn()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, delay == null ? 1500 : delay);
+}
+// Postgres stores JSON with its own key order, so compare with sorted keys.
+function canon(v){
+  if(v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if(Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  return '{' + Object.keys(v).filter(k => v[k] !== undefined && typeof v[k] !== 'function').sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+}
+const parseTs = t => Date.parse(String(t).replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1'));
+function apiError(r, j){
+  const e = new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('Server error ' + r.status));
+  e.status = r.status; return e;
+}
+function sbRaw(path, opts, auth){
+  const headers = Object.assign({apikey:S.key}, opts.headers || {});
+  if(auth) headers.Authorization = 'Bearer ' + S.session.access_token;
+  return fetch(S.url + path, Object.assign({}, opts, {headers}));
+}
+async function authPost(path, body){
+  const r = await sbRaw(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}, false);
+  const j = await r.json().catch(() => null);
+  if(!r.ok) throw apiError(r, j);
+  return j;
+}
+function setSession(j){
+  if(!j || !j.access_token) throw new Error('Sign-in failed');
+  const user = j.user || (S.session && S.session.user) || null;
+  if(user && S.userId && S.userId !== user.id) Object.assign(S, {cursor:null, shadow:{}, parts:{}, thumbs:{}, needThumbs:{}});
+  S.session = {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Date.now() + (j.expires_in || 3600) * 1000,
+               user:user ? {id:user.id, email:user.email} : null};
+  if(user){ S.userId = user.id; if(user.email) S.email = user.email; }
+  S.error = null; saveSync();
+}
+let refreshing = null;
+function refreshSession(){
+  if(!refreshing) refreshing = (async () => {
+    try{ setSession(await authPost('/auth/v1/token?grant_type=refresh_token', {refresh_token:S.session.refresh_token})); }
+    catch(e){ if(e.status >= 400 && e.status < 500){ S.session = null; S.error = 'You were signed out. Sign in again to keep syncing.'; saveSync(); } throw e; }
+    finally{ refreshing = null; }
+  })();
+  return refreshing;
+}
+async function sb(path, opts = {}){
+  if(!signedIn()) throw new Error('Not signed in');
+  if(S.session.expires_at - 60000 < Date.now()) await refreshSession();
+  let r = await sbRaw(path, opts, true);
+  if(r.status === 401){ await refreshSession(); r = await sbRaw(path, opts, true); }
+  if(!r.ok){ const j = await r.json().catch(() => null); throw apiError(r, j); }
+  return r;
+}
+
+function flatten(){
+  const out = {}, me = S.device;
+  for(const [kind, key] of Object.entries(COLLECTIONS)) for(const x of state[key]) out[kind + ':' + x.id] = x;
+  for(const d of Object.keys(state.rest)) out['rest:' + d] = {d};
+  out['setting:photoGoal'] = {v:goalOf()};
+  for(const p of state.photos) out['photo:' + p.id] = {id:p.id, added:p.added, at:p.at, edited:!!p.edited, v:p.v || p.at, caption:p.caption || ''};
+  const days = new Set(Object.keys(S.parts));
+  for(const [h, L] of Object.entries(state.logs)) for(const d of Object.keys(L)) days.add(h + '|' + d);
+  for(const hd of days){
+    const [h, d] = hd.split('|'), T = state.logs[h] ? state.logs[h][d] : undefined;
+    if(T === undefined) continue;                                   // cleared here, so every share is deleted
+    const others = Object.entries(S.parts[hd] || {}).filter(([dev]) => dev !== me);
+    const otherSum = others.reduce((a, [, p]) => a + (p.m || 0), 0);
+    if(T >= otherSum){
+      others.forEach(([dev, p]) => { out[`logpart:${hd}|${dev}`] = p; });
+      const own = Math.round((T - otherSum) * 10) / 10;
+      if(own > 0 || !others.length) out[`logpart:${hd}|${me}`] = {h, d, dev:me, m:own};
+    }else out[`logpart:${hd}|${me}`] = {h, d, dev:me, m:T};        // lowered below other devices' shares (e.g. undo)
+  }
+  return out;
+}
+const splitKey = k => { const i = k.indexOf(':'); return [k.slice(0, i), k.slice(i + 1)]; };
+async function pushChanges(){
+  const cur = flatten(), rows = [];
+  for(const [k, v] of Object.entries(cur)){
+    const c = canon(v);
+    if(S.shadow[k] !== c){ const [kind, id] = splitKey(k); rows.push({k, c, row:{user_id:S.userId, kind, id, data:v, deleted:false}}); }
+  }
+  for(const k of Object.keys(S.shadow)) if(!(k in cur)){ const [kind, id] = splitKey(k); rows.push({k, c:null, row:{user_id:S.userId, kind, id, data:null, deleted:true}}); }
+  for(const r of rows){                                             // photo previews go up before their records
+    if(r.row.kind !== 'photo' || r.row.deleted || S.thumbs[r.row.id] === r.row.data.v) continue;
+    const rec = await idb.get(r.row.id).catch(() => null);
+    if(rec && rec.thumb && !rec.remote)
+      await sb(`/storage/v1/object/photos/${S.userId}/${r.row.id}.jpg`, {method:'POST', headers:{'Content-Type':'image/jpeg', 'x-upsert':'true'}, body:rec.thumb});
+    S.thumbs[r.row.id] = r.row.data.v;
+  }
+  for(let i = 0; i < rows.length; i += 500){
+    const chunk = rows.slice(i, i + 500);
+    await sb('/rest/v1/records', {method:'POST', headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify(chunk.map(r => r.row))});
+    for(const r of chunk){ if(r.c === null) delete S.shadow[r.k]; else S.shadow[r.k] = r.c; }
+  }
+  const parts = {};
+  for(const [k, v] of Object.entries(cur)) if(k.startsWith('logpart:')){ const hd = v.h + '|' + v.d; (parts[hd] = parts[hd] || {})[v.dev] = v; }
+  S.parts = parts;
+  return rows.length;
+}
+function applyPart(id, data){
+  const [h, d, dev] = id.split('|'), hd = h + '|' + d, me = S.device;
+  const ps = S.parts[hd] = S.parts[hd] || {};
+  const others = () => Object.entries(ps).filter(([k]) => k !== me);
+  const before = others(), beforeSum = before.reduce((a, [, p]) => a + (p.m || 0), 0);
+  const T = state.logs[h] ? state.logs[h][d] : undefined;
+  let own = T === undefined ? 0 : Math.max(0, T - beforeSum);
+  let ownPresent = T !== undefined && (own > 0 || !before.length);
+  if(data) ps[dev] = data; else delete ps[dev];
+  if(dev === me && !data){ own = 0; ownPresent = false; }            // another device cleared this day
+  const after = others(), afterSum = after.reduce((a, [, p]) => a + (p.m || 0), 0);
+  if(!Object.keys(ps).length) delete S.parts[hd];
+  if(ownPresent || after.length) (state.logs[h] = state.logs[h] || {})[d] = Math.round((own + afterSum) * 10) / 10;
+  else if(state.logs[h]) delete state.logs[h][d];
+}
+function applyPhoto(id, data){
+  const i = state.photos.findIndex(x => x.id === id);
+  if(!data){
+    if(i >= 0) state.photos.splice(i, 1);
+    dropThumb(id); idb.del(id).catch(() => {});
+    delete S.thumbHave[id]; delete S.needThumbs[id]; delete S.thumbs[id];
+    return;
+  }
+  const entry = Object.assign({}, data);
+  if(i >= 0) state.photos[i] = entry; else state.photos.push(entry);
+  if(S.thumbHave[id] !== entry.v) S.needThumbs[id] = entry.v;
+}
+function applyRemote(r){
+  const k = r.kind + ':' + r.id, c = r.deleted ? null : canon(r.data);
+  if(c === null ? !(k in S.shadow) : S.shadow[k] === c) return false;
+  if(c === null) delete S.shadow[k]; else S.shadow[k] = c;
+  const data = r.deleted ? null : r.data;
+  if(COLLECTIONS[r.kind]){
+    const arr = state[COLLECTIONS[r.kind]], i = arr.findIndex(x => x.id === r.id);
+    if(!data){ if(i >= 0) arr.splice(i, 1); } else if(i >= 0) arr[i] = data; else arr.push(data);
+  }else if(r.kind === 'rest'){ if(data) state.rest[r.id] = true; else delete state.rest[r.id]; }
+  else if(r.kind === 'setting'){ if(r.id === 'photoGoal' && data) state.photoGoal = data.v; }
+  else if(r.kind === 'logpart') applyPart(r.id, data);
+  else if(r.kind === 'photo') applyPhoto(r.id, data);
+  return true;
+}
+async function pullChanges(){
+  let since = S.cursor ? new Date(parseTs(S.cursor) - 30000).toISOString() : null, changed = false;
+  for(let page = 0; page < 100; page++){
+    const rows = await (await sb('/rest/v1/records?select=kind,id,data,deleted,updated_at&order=updated_at.asc&limit=1000'
+      + (since ? '&updated_at=gt.' + encodeURIComponent(since) : ''))).json();
+    applyingRemote = true;
+    try{ for(const r of rows) if(applyRemote(r)) changed = true; }finally{ applyingRemote = false; }
+    if(rows.length){
+      const last = rows[rows.length - 1].updated_at;
+      if(!S.cursor || parseTs(last) >= parseTs(S.cursor)) S.cursor = last;
+      since = last;
+    }
+    if(rows.length < 1000) break;
+  }
+  if(changed){ ensureSlots(); applyingRemote = true; save(); applyingRemote = false; render(); }
+  await fetchThumbs();
+}
+async function fetchThumbs(){
+  let got = 0;
+  for(const [id, v] of Object.entries(S.needThumbs)){
+    const p = state.photos.find(x => x.id === id);
+    if(!p){ delete S.needThumbs[id]; continue; }
+    try{
+      const blob = await (await sb(`/storage/v1/object/authenticated/photos/${S.userId}/${id}.jpg`)).blob();
+      const old = await idb.get(id).catch(() => null);
+      await idb.put(old && old.original ? Object.assign(old, {thumb:blob})
+        : {id, thumb:blob, original:null, remote:true, edits:null, added:p.added, at:p.at, edited:!!p.edited, caption:p.caption || ''});
+      S.thumbHave[id] = v; delete S.needThumbs[id]; dropThumb(id); got++;
+    }catch(e){ /* the preview may not be uploaded yet: try again next sync */ }
+  }
+  if(got) render();
+}
+async function syncNow(){
+  if(!signedIn()) return;
+  if(!navigator.onLine){ S.error = 'Offline. Changes will sync when you reconnect.'; updateSyncStatus(); return; }
+  if(syncing){ syncAgain = true; return; }
+  syncing = true; clearTimeout(syncTimer); updateSyncStatus('Syncing…');
+  try{
+    if(!S.cursor){ await pullChanges(); await pushChanges(); }      // first time: take what's online first
+    else{ await pushChanges(); await pullChanges(); }
+    S.lastSync = Date.now(); S.error = null;
+  }catch(e){ S.error = e.message || 'Sync failed'; }
+  finally{ syncing = false; saveSync(); updateSyncStatus(); if(syncAgain){ syncAgain = false; scheduleSync(300); } }
+}
+function syncStatusText(){
+  if(S.error) return 'Sync problem: ' + S.error;
+  if(!S.lastSync) return 'Not synced yet.';
+  const s = Math.round((Date.now() - S.lastSync) / 1000);
+  return 'Last synced ' + (s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : new Date(S.lastSync).toLocaleString(LOCALE, {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) + '.';
+}
+function updateSyncStatus(text){ const el = document.getElementById('syncStatus'); if(el) el.textContent = text || syncStatusText(); }
+const setupLink = () => location.origin + location.pathname + '#sync=' + encodeURIComponent(btoa(JSON.stringify({url:S.url, key:S.key})));
+async function copyText(t, what){
+  try{ await navigator.clipboard.writeText(t); showToast(`${what} copied`, false); }
+  catch(e){ showToast(`Couldn't copy. Select the ${what.toLowerCase()} and copy it yourself.`, false); }
+}
+function syncCard(){
+  let body;
+  if(!(S.url && S.key)){
+    body = `<p class="muted small" style="margin:6px 0 10px">Keep your iPhone, iPad and Mac in step with a free Supabase project.</p>
+      <details class="setup"><summary>How to set it up (about 10 minutes)</summary><ol class="small">
+        <li>Create a free account at supabase.com, then a new project.</li>
+        <li>Open the project's SQL Editor, paste the setup script and press Run.
+          <button type="button" class="textbtn sm" data-act="copysql">Copy setup script</button>
+          <textarea readonly rows="4" aria-label="Setup script">${esc(SETUP_SQL)}</textarea></li>
+        <li>Optional: in Authentication, open the email templates and add <code>{{ .Token }}</code> to the "Magic link" email, so it contains a 6-digit code. Without this you can paste the sign-in link from the email instead.</li>
+        <li>Copy the Project URL and the publishable (anon) key from the project's API settings into the boxes below.</li>
+        <li>On your other devices, paste the setup link from this device into the first box instead.</li>
+      </ol></details>
+      <form id="syncCfgForm" class="formrow" style="align-items:flex-end;margin-top:10px">
+        <label class="field" style="margin:0;flex:1 1 220px"><span>Project URL</span><input name="url" placeholder="https://abcd.supabase.co, or paste a setup link" required autocomplete="off" spellcheck="false"></label>
+        <label class="field" style="margin:0;flex:1 1 220px"><span>Publishable key</span><input name="key" placeholder="sb_publishable_… or the anon key" autocomplete="off" spellcheck="false"></label>
+        <button class="btn" type="submit">Save</button>
+      </form>`;
+  }else if(!signedIn()){
+    body = ui.syncStep === 'code'
+      ? `<p class="small" style="margin:6px 0 10px">We emailed <strong>${esc(ui.syncEmail)}</strong>. Type the 6-digit code, or paste the sign-in link from the email (press and hold the link, then Copy).</p>
+        <form id="syncCodeForm" class="formrow"><label class="vh" for="syncCode">Code or sign-in link</label>
+          <input id="syncCode" name="code" required autocomplete="one-time-code" placeholder="123456, or paste the link" style="flex:1;min-width:200px">
+          <button class="btn" type="submit">Sign in</button></form>
+        <button type="button" class="textbtn sm" data-act="syncrestart">Use a different email</button>`
+      : `${S.error ? `<p class="small" style="margin:6px 0 0;color:var(--danger)">${esc(S.error)}</p>` : ''}
+        <p class="muted small" style="margin:6px 0 10px">Sign in with the email address you use for Supabase. We'll email you a code.</p>
+        <form id="syncEmailForm" class="formrow"><label class="vh" for="syncEmail">Email</label>
+          <input id="syncEmail" name="email" type="email" required autocomplete="email" value="${esc(S.email || '')}" placeholder="you@example.com" style="flex:1;min-width:200px">
+          <button class="btn" type="submit">Email me a code</button></form>
+        <button type="button" class="textbtn sm" data-act="syncforget">Change project</button>`;
+  }else{
+    body = `<p class="small" style="margin:6px 0 0">Signed in as <strong>${esc(S.email || '')}</strong>.</p>
+      <p class="muted small" id="syncStatus" style="margin:4px 0 10px" aria-live="polite">${esc(syncStatusText())}</p>
+      <div class="formrow">
+        <button type="button" class="btn sm" data-act="syncnow">Sync now</button>
+        <button type="button" class="btn alt sm" data-act="copylink">Copy setup link</button>
+        <button type="button" class="btn alt sm" data-act="syncout">Sign out</button>
+      </div>
+      <label class="field" style="margin:12px 0 0"><span>Setup link for your other devices: open it there, then sign in</span><input id="setupLink" readonly value="${esc(setupLink())}"></label>`;
+  }
+  return `<section class="card" id="syncCard"><h2>Sync across devices</h2>${body}
+    <p class="muted small" style="margin:10px 0 0">Habits, logs, reviews, lists, shows and small photo previews sync. Full-size photos stay on the device that took them.</p></section>`;
+}
+async function verifySignIn(input){
+  input = input.trim();
+  let j;
+  if(/^https?:\/\//i.test(input)){
+    let u; try{ u = new URL(input); }catch(e){ throw new Error("That doesn't look like the link from the email"); }
+    const hp = new URLSearchParams(u.hash.slice(1));
+    if(hp.get('access_token')) return finishHashSession(hp);
+    const token = u.searchParams.get('token') || u.searchParams.get('token_hash');
+    if(!token) throw new Error("That link doesn't contain a sign-in token");
+    const type = u.searchParams.get('type') || 'email';
+    try{ j = await authPost('/auth/v1/verify', {type, token_hash:token}); }
+    catch(e){ if(type === 'email') throw e; j = await authPost('/auth/v1/verify', {type:'email', token_hash:token}); }
+  }else{
+    j = await authPost('/auth/v1/verify', {type:'email', email:ui.syncEmail || S.email, token:input.replace(/\s/g, '')});
+  }
+  setSession(j);
+}
+async function finishHashSession(hp){
+  const r = await fetch(S.url + '/auth/v1/user', {headers:{apikey:S.key, Authorization:'Bearer ' + hp.get('access_token')}});
+  const user = r.ok ? await r.json() : null;
+  setSession({access_token:hp.get('access_token'), refresh_token:hp.get('refresh_token'), expires_in:+hp.get('expires_in') || 3600, user});
+}
+async function readHash(){
+  const raw = location.hash.slice(1); if(!raw) return;
+  const hp = new URLSearchParams(raw);
+  if(hp.get('sync')){
+    try{
+      const c = JSON.parse(atob(hp.get('sync')));
+      if(c.url && c.key){ S.url = c.url; S.key = c.key; saveSync(); ui.view = 'manage'; ui.startToast = 'Sync settings added. Sign in below to finish.'; }
+    }catch(e){}
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+  if(hp.get('access_token') && S.url && S.key){
+    try{ await finishHashSession(hp); ui.view = 'manage'; render(); syncNow(); }catch(e){}
+  }
+}
+window.addEventListener('online', () => syncNow());
+// A setup link opened while the app is already open only changes the #part, so check it then too.
+window.addEventListener('hashchange', () => readHash().then(() => {
+  render(); if(ui.startToast){ showToast(ui.startToast, false); ui.startToast = null; }
+}));
+document.addEventListener('visibilitychange', () => { if(!document.hidden) syncNow(); });
+setInterval(() => { if(!document.hidden) syncNow(); }, 60000);
+
+/* ---------- Library ---------- */
+function viewLibrary(){
+  const tabs = [['lists','Reading & lists'], ['tv','TV'], ['year','Year in review']];
+  const seg = `<div class="seg" role="group" aria-label="Library section">${tabs.map(([k,l]) =>
+    `<button type="button" data-act="libtab" data-tab="${k}" class="${ui.libTab === k ? 'sel' : ''}" aria-pressed="${ui.libTab === k}">${l}</button>`).join('')}</div>`;
+  const body = ui.libTab === 'tv' ? viewTV() : ui.libTab === 'year' ? yearReview(ui.reviewYear) : viewLists();
+  return `<div class="pagehead"><h1>Library</h1></div>${seg}${body}`;
+}
+
+/* ---------- TV ---------- */
+function posOf(s, n){
+  if(!s.seasons || !s.seasons.length || n < 1) return null;
+  let left = n;
+  for(let i = 0; i < s.seasons.length; i++){ if(left <= s.seasons[i]) return `S${i+1} E${left}`; left -= s.seasons[i]; }
+  return null;
+}
+const showPct = s => s.episodes ? Math.min(100, Math.round((s.watched || 0) / s.episodes * 100)) : 0;
+function showProgress(s){
+  const w = s.watched || 0, N = s.episodes || 0;
+  if(!N) return w ? `${w} episode${w === 1 ? '' : 's'} watched` : 'Not started';
+  if(w >= N) return `All ${N} episodes watched`;
+  const next = posOf(s, w + 1);
+  return `${w} of ${N} episodes watched${next ? ' · next ' + next : ''}`;
+}
+function showMeta(s){
+  const N = s.episodes || 0, n = (s.seasons || []).length;
+  return [n ? `${n} season${n === 1 ? '' : 's'}` : null, N ? `${N} episodes` : 'Episode count unknown',
+          s.runtime ? `${s.runtime} min each` : null, N && s.runtime ? `${fmtTotal(N * s.runtime)} in total` : null].filter(Boolean).join(' · ');
+}
+// How long to finish: by episodes a day, or by time a day (partial episodes carry over to the next day).
+function finishPlan(remaining, runtime, mode, val){
+  if(remaining == null) return {needEpisodes:true};
+  if(remaining <= 0) return {done:true};
+  if(!(val > 0)) return null;
+  let days, perDay;
+  if(mode === 'eps'){
+    days = Math.ceil(remaining / val);
+    perDay = runtime ? `${fmtMin(val * runtime)} a day` : `${val} episode${val === 1 ? '' : 's'} a day`;
+  }else{
+    if(!runtime) return {needRuntime:true};
+    days = Math.ceil(remaining * runtime / val);
+    const e = val / runtime, r = e >= 10 ? Math.round(e) : Math.round(e * 10) / 10;
+    perDay = `about ${r} episode${r === 1 ? '' : 's'} a day`;
+  }
+  return {days, perDay, left: runtime ? remaining * runtime : null, end: addDays(todayStr(), days - 1)};
+}
+function planText(p){
+  if(!p) return 'Enter how much you\'ll watch a day.';
+  if(p.done) return 'All caught up.';
+  if(p.needEpisodes) return 'Add the number of episodes to work this out.';
+  if(p.needRuntime) return 'Add the episode length to work this out.';
+  const approx = p.days >= 60 ? ` (about ${Math.round(p.days / 30.4)} months)` : p.days >= 14 ? ` (about ${Math.round(p.days / 7)} weeks)` : '';
+  const d = parse(p.end), sameYear = d.getFullYear() === new Date().getFullYear();
+  const end = p.days === 1 ? 'today' : p.days === 2 ? 'tomorrow'
+    : 'on ' + d.toLocaleDateString(LOCALE, sameYear ? {weekday:'short', day:'numeric', month:'short'} : {day:'numeric', month:'short', year:'numeric'});
+  return `<strong>${p.days} day${p.days === 1 ? '' : 's'}${approx}</strong>: you'd finish ${end}.<br><span class="muted">${p.perDay}${p.left ? ' · ' + fmtTotal(p.left) + ' to watch' : ''}</span>`;
+}
+function calcBlock(id, remaining, runtime, mode, val){
+  const eps = mode === 'eps';
+  return `<div class="calc">
+    <div class="calchead"><span class="eyebrow">How long to finish?</span>
+      <div class="seg mini" role="group" aria-label="Plan by">
+        <button type="button" data-act="calcmode" data-id="${id}" data-mode="eps" class="${eps ? 'sel' : ''}" aria-pressed="${eps}">Episodes a day</button>
+        <button type="button" data-act="calcmode" data-id="${id}" data-mode="mins" class="${eps ? '' : 'sel'}" aria-pressed="${!eps}">Time a day</button>
+      </div></div>
+    <label class="calcin"><input type="number" min="1" step="${eps ? 1 : 15}" value="${val}" data-calc="${id}" inputmode="decimal"> <span>${eps ? 'episodes a day' : 'minutes a day'}</span></label>
+    <p class="calcres" id="calc-${id}" aria-live="polite">${planText(finishPlan(remaining, runtime, mode, val))}</p>
+  </div>`;
+}
+const remainingOf = s => s.episodes ? (s.status === 'watching' ? Math.max(0, s.episodes - (s.watched || 0)) : s.episodes) : null;
+const calcDefaults = mode => mode === 'eps' ? 2 : 60;
+function showHtml(s){
+  const watching = s.status === 'watching', mode = s.calcMode || 'eps', val = s.calcVal || calcDefaults(mode);
+  return `<div class="entry">${thumb(s,'show')}
+    <div class="body">
+      <div class="hrow"><strong>${esc(s.title)}</strong></div>
+      ${watching ? `<div class="small">${showProgress(s)}</div>
+        <div class="progress" role="img" aria-label="${showPct(s)}% watched"><span style="width:${showPct(s)}%"></span></div>` : ''}
+      <div class="muted small" style="margin-top:4px">${showMeta(s)}</div>
+      <div class="actions" style="align-items:center">
+        ${watching ? `<button type="button" class="btn alt sm" data-act="tvplus" data-id="${s.id}">+1 episode</button>
+          <button type="button" class="textbtn sm" data-act="tvupdate" data-id="${s.id}">Where I'm up to</button>
+          <button type="button" class="textbtn sm" data-act="tvfinish" data-id="${s.id}">Finished it</button>`
+        : `<button type="button" class="btn alt sm" data-act="tvstart" data-id="${s.id}">Start watching</button>`}
+        <button type="button" class="textbtn sm" data-act="tvedit" data-id="${s.id}">Edit</button>
+        <button type="button" class="textbtn sm danger" data-act="tvdel" data-id="${s.id}">Remove</button>
+      </div>
+      ${calcBlock(s.id, remainingOf(s), s.runtime, mode, val)}
+    </div></div>`;
+}
+function viewTV(){
+  const watching = state.shows.filter(s => s.status === 'watching'), want = state.shows.filter(s => s.status !== 'watching');
+  const q = ui.quick;
+  return `<section class="card"><h2>Watching</h2>
+      <div class="history" style="border:0;padding:10px 0 0">${watching.map(showHtml).join('') || '<div class="muted small">No show on the go. Add one below.</div>'}</div></section>
+    <section class="card"><h2>Want to watch</h2>
+      <div class="history" style="border:0;padding:10px 0 0">${want.map(showHtml).join('') || '<div class="muted small">Nothing on your list yet.</div>'}</div></section>
+    <form class="card" id="showForm">
+      <h2>Add a show</h2>
+      <div class="formrow" style="align-items:flex-end;margin-top:10px">
+        <label class="field" style="margin:0;flex:1;min-width:180px"><span>Title</span><input name="title" placeholder="e.g. Severance" required maxlength="120"></label>
+        <button type="button" class="btn alt" data-act="tvlookup">Find details</button>
+      </div>
+      <div id="lookupResult"></div>
+      <div class="formrow" style="align-items:flex-end;margin-top:10px">
+        <label class="field" style="margin:0"><span>Episodes</span><input name="episodes" type="number" min="1" style="width:110px" inputmode="numeric"></label>
+        <label class="field" style="margin:0"><span>Minutes each</span><input name="runtime" type="number" min="1" style="width:110px" inputmode="numeric"></label>
+        <label class="field" style="margin:0"><span>Add to</span><select name="status"><option value="watching">Watching</option><option value="want">Want to watch</option></select></label>
+        <button class="btn" type="submit">Add show</button>
+      </div>
+      <p class="muted small" style="margin:8px 0 0">Find details fills in seasons, episodes, length and the poster from TVmaze. Only the title is sent.</p>
+    </form>
+    <section class="card" id="quickCalc"><h2>Quick calculator</h2>
+      <p class="muted small" style="margin:4px 0 0">For any show, without adding it.</p>
+      <div class="formrow" style="align-items:flex-end;margin-top:10px">
+        <label class="field" style="margin:0"><span>Episodes</span><input id="qEps" type="number" min="1" value="${q.eps}" style="width:110px" inputmode="numeric"></label>
+        <label class="field" style="margin:0"><span>Minutes each</span><input id="qMins" type="number" min="1" value="${q.mins}" style="width:110px" inputmode="numeric"></label>
+      </div>
+      ${calcBlock('quick', q.eps ? +q.eps : null, +q.mins || 0, q.mode, q.val)}
+    </section>`;
+}
+function refreshCalc(id){
+  const el = document.getElementById('calc-' + id); if(!el) return;
+  if(id === 'quick'){ const q = ui.quick; el.innerHTML = planText(finishPlan(q.eps ? +q.eps : null, +q.mins || 0, q.mode, q.val)); return; }
+  const s = state.shows.find(x => x.id === id); if(!s) return;
+  const mode = s.calcMode || 'eps';
+  el.innerHTML = planText(finishPlan(remainingOf(s), s.runtime, mode, s.calcVal || calcDefaults(mode)));
+}
+function openShowEdit(s){
+  openDialog(`<form id="showEdit" data-id="${s.id}">
+    <h2 id="dlgTitle">Edit show</h2>
+    <label class="field"><span>Title</span><input name="title" value="${esc(s.title)}" required maxlength="120"></label>
+    <div class="formrow" style="margin-bottom:12px">
+      <label class="field" style="margin:0"><span>Episodes</span><input name="episodes" type="number" min="0" value="${s.episodes || ''}" style="width:110px"></label>
+      <label class="field" style="margin:0"><span>Minutes each</span><input name="runtime" type="number" min="0" value="${s.runtime || ''}" style="width:110px"></label>
+      <label class="field" style="margin:0"><span>Episodes watched</span><input name="watched" type="number" min="0" value="${s.watched || 0}" style="width:110px"></label>
+    </div>
+    <div class="formrow" style="justify-content:space-between">
+      <button class="btn alt" type="button" data-act="tvrelookup" data-id="${s.id}">Find details again</button>
+      <span class="formrow"><button class="btn alt" type="button" data-act="closedlg">Cancel</button><button class="btn" type="submit">Save</button></span>
+    </div>
+  </form>`);
+}
+function openEpisode(s){
+  const w = s.watched || 0;
+  let body;
+  if(s.seasons && s.seasons.length){
+    let si = s.seasons.length - 1, e = s.seasons[si];
+    if(w === 0){ si = 0; e = 0; }
+    else{ let left = w; for(let i = 0; i < s.seasons.length; i++){ if(left <= s.seasons[i]){ si = i; e = left; break; } left -= s.seasons[i]; } }
+    body = `<p class="muted small" style="margin:0 0 10px">The last episode you watched:</p>
+      <div class="formrow" style="margin-bottom:12px">
+        <label class="field" style="margin:0"><span>Season</span><select name="season">${s.seasons.map((n,i) => `<option value="${i}"${i === si ? ' selected' : ''}>Season ${i+1} (${n} episodes)</option>`).join('')}</select></label>
+        <label class="field" style="margin:0"><span>Episode</span><input name="ep" type="number" min="0" value="${e}" style="width:100px" inputmode="numeric"></label>
+      </div>`;
+  }else{
+    body = `<label class="field"><span>Episodes watched${s.episodes ? ` (of ${s.episodes})` : ''}</span><input name="watched" type="number" min="0" value="${w}" inputmode="numeric"></label>`;
+  }
+  openDialog(`<form id="episodeForm" data-id="${s.id}"><h2 id="dlgTitle">${esc(s.title)}</h2>${body}
+    <div class="formrow" style="justify-content:flex-end"><button class="btn alt" type="button" data-act="closedlg">Cancel</button><button class="btn" type="submit">Save</button></div></form>`);
+}
+function setWatched(s, n){
+  const before = s.watched || 0;
+  n = Math.max(0, s.episodes ? Math.min(n, s.episodes) : n);
+  withUndo(n > before ? `${s.title}: up to ${posOf(s, n) || 'episode ' + n}` : `Updated ${s.title}`, () => { s.watched = n; });
+  if(s.episodes && n >= s.episodes && before < s.episodes){
+    render();
+    openMedia({kind:'show', title:s.title, cover:s.cover, showId:s.id});
+    return true;
+  }
+  return false;
+}
+async function lookupIntoForm(f){
+  const title = f.elements.title.value.trim(), out = document.getElementById('lookupResult');
+  if(!title){ f.elements.title.focus(); return null; }
+  out.innerHTML = '<p class="muted small" style="margin:8px 0 0">Looking up…</p>';
+  const d = await lookupShow(title);
+  if(!d){ out.innerHTML = '<p class="muted small" style="margin:8px 0 0">No details found. Enter the episodes and length yourself.</p>'; delete f.dataset.found; return null; }
+  if(d.episodes) f.elements.episodes.value = d.episodes;
+  if(d.runtime) f.elements.runtime.value = d.runtime;
+  f.dataset.found = JSON.stringify(d);
+  out.innerHTML = `<div class="lookup">${thumb(d,'show')}<span class="small"><strong>${esc(d.name)}</strong><br><span class="muted">${showMeta(d)}</span></span></div>`;
+  return d;
+}
+async function addShow(f){
+  const t = todayStr(), typed = f.elements.title.value.trim(); if(!typed) return;
+  let d = null;
+  try{ d = f.dataset.found ? JSON.parse(f.dataset.found) : null; }catch(e){}
+  if(d && d.name.toLowerCase() !== typed.toLowerCase() && !typed.toLowerCase().includes(d.name.toLowerCase()) && !d.name.toLowerCase().includes(typed.toLowerCase())) d = null;
+  if(!d && !f.elements.episodes.value){ showToast('Looking up ' + typed + '…', false); d = await lookupShow(typed); }
+  const status = f.elements.status.value;
+  const show = {id:uid(), kind:'show', title:d ? d.name : typed, status, watched:0, added:t, started:status === 'watching' ? t : null,
+    episodes:parseInt(f.elements.episodes.value) || (d && d.episodes) || 0, runtime:parseInt(f.elements.runtime.value) || (d && d.runtime) || 0,
+    seasons:d ? d.seasons : [], cover:d ? d.cover : '', tvmaze:d ? d.tvmaze : null, calcMode:'eps', calcVal:2};
+  if(show.cover) show.coverTried = true;
+  withUndo(`Added ${show.title}`, () => { state.shows.unshift(show); });
+  render();
+  if(!show.cover) fetchCover(show.id, 'show');
+}
+
+function viewLists(){
+  const reading = state.reading.map(r => {
+    const pct = r.pages ? Math.min(100, Math.round((r.page || 0) / r.pages * 100)) : 0;
+    return `<div class="entry">${thumb(r,'book')}
+      <div class="body">
+        <div class="hrow"><strong>${esc(r.title)}</strong><span class="muted small">${r.pages ? `Page ${r.page || 0} of ${r.pages} · ${pct}%` : `Page ${r.page || 0}`}</span></div>
+        <div class="progress" role="img" aria-label="${pct}% read"><span style="width:${pct}%"></span></div>
+        <div class="actions">
+          <button type="button" class="textbtn sm" data-act="page" data-id="${r.id}">Update page</button>
+          <button type="button" class="textbtn sm" data-act="finishread" data-id="${r.id}">Finished it</button>
+          <button type="button" class="textbtn sm danger" data-act="delreading" data-id="${r.id}">Remove</button>
+        </div>
+      </div></div>`;
+  }).join('');
+  const wk = ui.wantKind;
+  const wants = state.wants.filter(w => w.kind === wk).map(w => `<div class="entry">${thumb(w, wk)}
+      <div class="body">
+        <div class="hrow"><strong>${esc(w.title)}</strong><span class="muted small">Added ${fmtShort(w.added)}</span></div>
+        <div class="actions">
+          <button type="button" class="textbtn sm" data-act="wantdone" data-id="${w.id}">${wk === 'movie' ? 'Watched it' : wk === 'book' ? 'Read it' : 'Listened'}</button>
+          ${wk === 'book' ? `<button type="button" class="textbtn sm" data-act="startread" data-id="${w.id}">Start reading</button>` : ''}
+          <button type="button" class="textbtn sm danger" data-act="delwant" data-id="${w.id}">Remove</button>
+        </div>
+      </div></div>`).join('');
+  return `<div class="pagehead"><h1>Library</h1></div>
+    <section class="card">
+      <h2>Currently reading</h2>
+      <div class="history" style="border:0;padding:8px 0 0">${reading || '<div class="muted small">No book on the go.</div>'}</div>
+      <form id="readForm" class="formrow" style="margin-top:12px">
+        <label class="vh" for="readTitle">Book title</label><input id="readTitle" name="title" placeholder="Book title" required maxlength="120" style="flex:1;min-width:160px">
+        <label class="vh" for="readPages">Total pages</label><input id="readPages" name="pages" type="number" min="1" placeholder="Pages" style="width:100px" inputmode="numeric">
+        <button class="btn alt" type="submit">Start reading</button>
+      </form>
+    </section>
+    <section class="card">
+      <div class="sechead"><h2>Want to…</h2>
+        <div class="seg" role="group" aria-label="List">${['movie','book','album'].map(k =>
+          `<button type="button" data-act="wantkind" data-kind="${k}" class="${wk === k ? 'sel' : ''}" aria-pressed="${wk === k}">${WANT_LABEL[k]}</button>`).join('')}</div></div>
+      <div class="history" style="border:0;padding:12px 0 0">${wants || `<div class="muted small">Nothing on your ${WANT_LABEL[wk].toLowerCase()} list yet.</div>`}</div>
+      <form id="wantForm" class="formrow" style="margin-top:12px">
+        <label class="vh" for="wantTitle">Title</label><input id="wantTitle" name="title" placeholder="${wk === 'movie' ? 'A film to watch' : wk === 'book' ? 'A book to read' : 'An album to hear'}" required maxlength="120" style="flex:1;min-width:160px">
+        <button class="btn alt" type="submit">Add to list</button>
+      </form>
+    </section>`;
+}
+
+function yearReview(y){
+  const a = `${y}-01-01`, b = `${y}-12-31`, cy = new Date().getFullYear();
+  const media = state.media.filter(m => m.date >= a && m.date <= b);
+  const by = k => media.filter(m => m.kind === k).sort((p,q) => p.date.localeCompare(q.date));
+  let mins = 0, checks = 0, best = {n:0, h:null};
+  for(const h of state.habits){
+    const r = inRange(h, a, b); mins += r.m; checks += r.c;
+    const n = bestStreak(h, a, b);
+    if(n > best.n) best = {n, h};
+  }
+  const restDays = Object.keys(state.rest).filter(d => d >= a && d <= b).length;
+  const top = media.filter(m => m.rating).sort((p,q) => q.rating - p.rating || q.date.localeCompare(p.date)).slice(0,4);
+  const tile = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  const grid = items => items.length ? `<div class="covers">${items.map(m => {
+      const u = safeUrl(m.cover), c = mc(m.kind);
+      return `<div class="cov ${m.kind}"><div class="art" style="background:${c.tile}">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="fallback">${esc(m.title)}</span>`}</div>
+        <span class="cap" title="${esc(m.title)}">${esc(m.title)}</span>${stars(m.rating)}</div>`; }).join('')}</div>` : '';
+  const sections = [['movie','Films'],['show','TV shows'],['book','Books'],['album','Albums of the week']].map(([k,l]) => {
+    const it = by(k); return it.length ? `<h3>${l} (${it.length})</h3>${grid(it)}` : ''; }).join('');
+  return `<section class="card">
+    <div class="sechead"><h2>Year in review</h2>
+      <div class="formrow">
+        <button type="button" class="iconbtn" data-act="yearp" aria-label="Previous year">${svg('left',20,2.2)}</button>
+        <strong style="min-width:48px;text-align:center">${y}</strong>
+        <button type="button" class="iconbtn" data-act="yearn" aria-label="Next year"${y >= cy ? ' disabled' : ''}>${svg('right',20,2.2)}</button>
+      </div></div>
+    <div class="stattiles">
+      ${tile(by('movie').length, 'Films watched')}${tile(by('book').length, 'Books read')}${tile(by('album').length, 'Albums of the week')}
+      ${tile(by('show').length, 'Shows finished')}${tile(fmtTotal(mins), 'Habit time')}${tile(checks, 'Check-ins')}
+      ${tile(best.n ? unit(best.h, best.n) : '–', best.n ? 'Best streak: ' + esc(best.h.name) : 'Best streak')}
+      ${tile(restDays, 'Rest days')}${tile(state.photos.filter(x => x.edited && x.added >= a && x.added <= b).length, 'Photos edited')}${tile(photoWeeksHit(a, b), 'Photo weeks at goal')}
+    </div>
+    ${top.length ? `<h3>Top rated</h3>${grid(top)}` : ''}
+    ${sections || '<p class="muted small" style="margin-top:12px">Nothing logged in ' + y + ' yet.</p>'}
+    <div class="formrow" style="margin-top:14px"><button type="button" class="btn alt sm" data-act="findcovers">Find missing covers</button>
+      <span class="muted small">Covers come from Open Library (books), Apple (films and albums) and TVmaze (TV).</span></div>
+  </section>`;
+}
+
+/* ---------- Manage ---------- */
+function viewManage(){
+  const t = todayStr();
+  let list = visibleHabits().map(x => {
+    const paused = isPaused(x), streak = currentStreak(x);
+    return `<div class="listrow">
+      <span class="dot" style="background:${hc(x).c}"></span>
+      <div class="grow"><strong>${esc(x.name)}</strong>
+        <span class="tag">${x.type === 'daily' ? 'Daily' : 'Weekly · ' + x.target + '×'}</span><span class="tag">+${fmtMin(tapOf(x))} a tap</span>${paused ? '<span class="tag">Paused</span>' : ''}
+        ${streak >= 1 ? `<div class="muted small">${svg('flame',12,2.2)} ${unit(x, streak)} streak</div>` : ''}</div>
+      <span class="formrow">
+        <button type="button" class="btn alt sm" data-act="edit" data-id="${x.id}">Edit</button>
+        <button type="button" class="btn alt sm" data-act="${paused ? 'resume' : 'pause'}" data-id="${x.id}">${paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" class="btn alt sm" data-act="archive" data-id="${x.id}">Archive</button>
+      </span>
+    </div>`;
+  }).join('');
+  if(!list) list = '<div class="muted">No habits yet.</div>';
+  const archived = state.habits.filter(h => h.archived).map(x => `<div class="listrow">
+      <span class="dot" style="background:${hc(x).c}"></span>
+      <div class="grow"><strong>${esc(x.name)}</strong><div class="muted small">Archived ${fmtLong(x.archived)} · ${fmtMin(totalMins(x))} tracked</div></div>
+      <span class="formrow">
+        <button type="button" class="btn alt sm" data-act="restore" data-id="${x.id}">Restore</button>
+        <button type="button" class="btn alt sm" data-act="del" data-id="${x.id}" style="color:var(--danger)">Delete</button>
+      </span></div>`).join('');
+  const m = prefs.mode, i = themeIdx();
+  return `<div class="pagehead"><h1>Manage</h1></div>
+    <section class="card"><h2 style="margin-bottom:4px">Habits</h2>${list}
+      <p class="muted small" style="margin:8px 0 0">Pause a habit while you're away or ill: paused days don't count against streaks or targets.</p></section>
+    <form class="card" id="habitForm">
+      <h2 style="margin-bottom:10px">New habit</h2>
+      <div class="formrow" style="align-items:flex-end">
+        <label class="field" style="margin:0;flex:1;min-width:180px"><span>Name</span><input name="name" placeholder="e.g. Read 20 pages" required maxlength="60"></label>
+        <label class="field" style="margin:0"><span>How often</span><select name="type"><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+        <label class="field" style="margin:0" id="targetWrap" hidden><span>Times a week</span><input id="targetIn" name="target" type="number" min="1" max="7" value="3" style="width:90px"></label>
+        <label class="field" style="margin:0"><span>Each tap adds</span><select name="tap">${tapOptions(60)}</select></label>
+        <button class="btn" type="submit">Add</button>
+      </div>
+      <p class="muted small" style="margin:8px 0 0">Colours come from the day's theme, so they change with it.</p>
+    </form>
+    ${archived ? `<section class="card"><h2 style="margin-bottom:4px">Archived</h2>${archived}
+      <p class="muted small" style="margin:8px 0 0">Archived habits keep their history and still show in the calendar.</p></section>` : ''}
+    ${syncCard()}
+    <section class="card">
+      <h2>Appearance</h2>
+      <div class="seg" role="group" aria-label="Dark mode" style="margin-top:10px">${[['auto','Match system'],['light','Light'],['dark','Dark']].map(([k,l]) =>
+        `<button type="button" data-act="setmode" data-mode="${k}" class="${m === k ? 'sel' : ''}" aria-pressed="${m === k}">${l}</button>`).join('')}</div>
+      <h4>Daily themes</h4>
+      <div class="swatches">${THEMES.map((th,j) => `<span class="sw${j === i ? ' now' : ''}"><i style="background:${HEADERS[j]}"></i>${DAY_SHORT[j]}: ${th.name}</span>`).join('')}</div>
+    </section>`;
+}
+
+/* ---------- events ---------- */
+function goto(view){ ui.view = view; closeDialog(); render(); window.scrollTo(0,0); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act],[data-view]');
+  if(!el) return;
+  if(el.dataset.view){ goto(el.dataset.view); return; }
+  const act = el.dataset.act, id = el.dataset.id;
+  const h = id ? state.habits.find(x => x.id === id) : null;
+  const t = todayStr();
+  switch(act){
+    case 'hour':
+      if(ui.suppressClick){ ui.suppressClick = false; return; }
+      if(h) withUndo(`Added ${fmtMin(tapOf(h))} to ${h.name}`, () => {
+        const L = state.logs[h.id] = state.logs[h.id] || {};
+        L[t] = Math.round(((L[t] || 0) + tapOf(h)) * 10) / 10;
+      });
+      break;
+    case 'undo': if(undoSnap){ state = JSON.parse(undoSnap); save(); } hideToast(); break;
+    case 'restday': {
+      const d = el.dataset.date, on = !restOn(d);
+      withUndo(on ? `${d === t ? 'Today is' : fmtShort(d) + ' is'} a rest day. Streaks are safe.` : 'Rest day removed', () => {
+        if(on) state.rest[d] = true; else delete state.rest[d];
+      });
+      break;
+    }
+    case 'log': openMedia({kind:el.dataset.kind}); return;
+    case 'closedlg': closeDialog(); return;
+    case 'openlog': ui.openLog = ui.openLog === el.dataset.kind ? null : el.dataset.kind; break;
+    case 'editmedia': { const m = state.media.find(x => x.id === id); if(m) openMedia({kind:m.kind, title:m.title, cover:m.cover, date:m.date, rating:m.rating || 0, review:m.review, entryId:m.id}); return; }
+    case 'findcover': { const m = findById(id); if(m){ showToast('Looking for a cover…', false); fetchCover(id, kindOf(m), true).then(ok => showToast(ok ? 'Cover added' : 'No cover found', false)); } return; }
+    case 'nocover': { const m = findById(id); if(m) withUndo('Cover removed', () => { delete m.cover; }); break; }
+    case 'findcovers': findMissingCovers(); return;
+    case 'delmedia': { const m = state.media.find(x => x.id === id); if(m) withUndo(`Removed "${m.title}"`, () => { state.media = state.media.filter(x => x.id !== id); }); break; }
+    case 'openday': ui.selDate = el.dataset.date; ui.calMonth = fmt(new Date(parse(el.dataset.date).getFullYear(), parse(el.dataset.date).getMonth(), 1)); goto('calendar'); return;
+    case 'toggledark': prefs.mode = mode() === 'dark' ? 'light' : 'dark'; savePrefs(); applyTheme(); break;
+    case 'setmode': prefs.mode = el.dataset.mode; savePrefs(); applyTheme(); break;
+    case 'edit': if(h) openHabit(h); return;
+    case 'pause': if(h) withUndo(`Paused ${h.name}. Its streak is safe.`, () => { (h.pauses = h.pauses || []).push({from:t}); }); break;
+    case 'resume': if(h) withUndo(`Resumed ${h.name}`, () => {
+        const p = (h.pauses || []).find(x => !x.to);
+        if(p){ if(p.from >= t) h.pauses = h.pauses.filter(x => x !== p); else p.to = addDays(t,-1); }
+      }); break;
+    case 'archive': if(h) withUndo(`Archived ${h.name}`, () => { h.archived = t; }); break;
+    case 'restore': if(h){ if(visibleHabits().some(x => x.slot === h.slot)) h.slot = freeSlot(); delete h.archived; save(); showToast(`Restored ${h.name}`, false); } break;
+    case 'del':
+      if(h && confirm(`Delete "${h.name}" and all of its history? You can undo straight after.`)){
+        withUndo(`Deleted ${h.name}`, () => { state.habits = state.habits.filter(x => x !== h); delete state.logs[h.id]; });
+      }
+      break;
+    case 'day': ui.selDate = el.dataset.date; break;
+    case 'prevm': case 'nextm': { const d = parse(ui.calMonth); d.setMonth(d.getMonth() + (act === 'nextm' ? 1 : -1)); ui.calMonth = fmt(d); break; }
+    case 'delplan': withUndo('Plan removed', () => { state.plans = state.plans.filter(p => p.id !== id); }); break;
+    case 'period': ui.period = el.dataset.p; ui.offset = 0; break;
+    case 'navp': ui.offset--; break;
+    case 'navn': ui.offset++; break;
+    case 'wantkind': ui.wantKind = el.dataset.kind; break;
+    case 'wantdone': { const w = state.wants.find(x => x.id === id); if(w) openMedia({kind:w.kind, title:w.title, cover:w.cover, wantId:w.id}); return; }
+    case 'startread': {
+      const w = state.wants.find(x => x.id === id); if(!w) break;
+      const pages = parseInt(prompt(`How many pages is "${w.title}"? (optional)`, '') || '0') || 0;
+      withUndo(`Started "${w.title}"`, () => {
+        state.reading.unshift({id:uid(), title:w.title, pages, page:0, started:t, cover:w.cover});
+        state.wants = state.wants.filter(x => x.id !== id);
+      });
+      break;
+    }
+    case 'delwant': { const w = state.wants.find(x => x.id === id); if(w) withUndo(`Removed "${w.title}" from your list`, () => { state.wants = state.wants.filter(x => x.id !== id); }); break; }
+    case 'page': openPage(id); return;
+    case 'finishread': { const r = state.reading.find(x => x.id === id); if(r) openMedia({kind:'book', title:r.title, cover:r.cover, readingId:r.id}); return; }
+    case 'delreading': { const r = state.reading.find(x => x.id === id); if(r) withUndo(`Removed "${r.title}"`, () => { state.reading = state.reading.filter(x => x.id !== id); }); break; }
+    case 'pickphotos': document.getElementById(el.dataset.cam ? 'camInput' : 'addInput').click(); return;
+    case 'editphoto': openEditor(id); return;
+    case 'editnext': (async () => {
+      for(const x of photoWeek(weekStart(t)).items.filter(p => !p.edited).sort((a,b) => a.at - b.at)){
+        const rec = await idb.get(x.id).catch(() => null);
+        if(rec && rec.original){ openEditor(x.id); return; }
+      }
+      showToast('The photos left to edit are on another device', false);
+    })(); return;
+    case 'newidea': ui.ideaShift = (ui.ideaShift || 0) + 1; break;
+    case 'morephotos': ui.photoWeeks = (ui.photoWeeks || 6) + 6; break;
+    case 'edtab': ui.ed.tab = el.dataset.tab; refreshTools(); return;
+    case 'edaspect': Object.assign(ui.ed.edits, {aspect:el.dataset.v, px:0, py:0}); refreshTools(); drawPreview(); return;
+    case 'edrot': ui.ed.edits.rot = (ui.ed.edits.rot + parseInt(el.dataset.v) + 360) % 360; Object.assign(ui.ed.edits, {px:0, py:0}); drawPreview(); return;
+    case 'edflip': ui.ed.edits.flip = !ui.ed.edits.flip; refreshTools(); drawPreview(); return;
+    case 'edfilter': { const f = FILTERS[el.dataset.v][1]; ADJUST_KEYS.forEach(k => { ui.ed.edits[k] = f[k] || 0; }); ui.ed.edits.filter = el.dataset.v; refreshTools(); drawPreview(); return; }
+    case 'edreset': ADJUST_KEYS.forEach(k => { ui.ed.edits[k] = 0; }); ui.ed.edits.filter = 'none'; refreshTools(); drawPreview(); return;
+    case 'savephoto': savePhoto(); return;
+    case 'exportphoto': exportPhoto(); return;
+    case 'delphoto': {
+      const pid = ui.ed && ui.ed.id; if(!pid) return;
+      closeDialog();
+      withUndo('Photo deleted', () => { state.photos = state.photos.filter(x => x.id !== pid); state.photoTrash.push(pid); });
+      break;
+    }
+    case 'syncnow': syncNow(); return;
+    case 'copylink': copyText(setupLink(), 'Setup link'); return;
+    case 'copysql': copyText(SETUP_SQL, 'Setup script'); return;
+    case 'syncrestart': ui.syncStep = null; break;
+    case 'syncforget': S.url = ''; S.key = ''; S.custom = true; S.error = null; saveSync(); break;
+    case 'syncout': clearTimeout(syncTimer); S.session = null; S.error = null; saveSync(); showToast('Signed out. Everything stays on this device.', false); break;
+    case 'libtab': ui.libTab = el.dataset.tab; break;
+    case 'gotolib': ui.libTab = el.dataset.tab; goto('library'); return;
+    case 'tvplus': { const s = state.shows.find(x => x.id === id); if(s && setWatched(s, (s.watched || 0) + 1)) return; break; }
+    case 'tvupdate': { const s = state.shows.find(x => x.id === id); if(s) openEpisode(s); return; }
+    case 'tvedit': { const s = state.shows.find(x => x.id === id); if(s) openShowEdit(s); return; }
+    case 'tvfinish': { const s = state.shows.find(x => x.id === id); if(s) openMedia({kind:'show', title:s.title, cover:s.cover, showId:s.id}); return; }
+    case 'tvstart': { const s = state.shows.find(x => x.id === id); if(s) withUndo(`Started ${s.title}`, () => { s.status = 'watching'; s.started = t; s.watched = 0; }); break; }
+    case 'tvdel': { const s = state.shows.find(x => x.id === id); if(s) withUndo(`Removed ${s.title}`, () => { state.shows = state.shows.filter(x => x.id !== id); }); break; }
+    case 'tvlookup': { const f = el.closest('form'); if(f) lookupIntoForm(f); return; }
+    case 'tvrelookup': {
+      const s = state.shows.find(x => x.id === id); if(!s) return;
+      showToast('Looking up ' + s.title + '…', false);
+      lookupShow(s.title).then(d => {
+        if(!d){ showToast('No details found', false); return; }
+        withUndo(`Updated details for ${s.title}`, () => { Object.assign(s, {episodes:d.episodes || s.episodes, runtime:d.runtime || s.runtime, seasons:d.seasons, cover:s.cover || d.cover, tvmaze:d.tvmaze}); });
+        closeDialog(); render();
+      });
+      return;
+    }
+    case 'calcmode': {
+      const m = el.dataset.mode;
+      if(id === 'quick'){ ui.quick.mode = m; ui.quick.val = calcDefaults(m); }
+      else{ const s = state.shows.find(x => x.id === id); if(s){ s.calcMode = m; s.calcVal = calcDefaults(m); save(); } }
+      break;
+    }
+    case 'yearp': ui.reviewYear--; break;
+    case 'yearn': ui.reviewYear = Math.min(new Date().getFullYear(), ui.reviewYear + 1); break;
+  }
+  render();
+});
+
+// Right-click (Mac) or long-press (iPhone, iPad) a circle to clear today's time, with undo.
+let pressTimer = null;
+function clearToday(h){
+  const t = todayStr();
+  if(!(t in logsOf(h))){ showToast(`Nothing logged for ${h.name} today`, false); return; }
+  withUndo(`Cleared today's ${fmtMin(minsOn(h,t))} for ${h.name}`, () => { delete state.logs[h.id][t]; });
+  render();
+}
+document.addEventListener('contextmenu', e => {
+  const el = e.target.closest('.circle'); if(!el) return;
+  e.preventDefault();
+  if(Date.now() - ui.lastClear < 1000) return;      // long-press already handled it
+  const h = state.habits.find(x => x.id === el.dataset.id); if(h) clearToday(h);
+});
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.circle');
+  if(!el || e.pointerType === 'mouse') return;
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    ui.suppressClick = true; ui.lastClear = Date.now();
+    const h = state.habits.find(x => x.id === el.dataset.id); if(h) clearToday(h);
+    setTimeout(() => { ui.suppressClick = false; }, 800);
+  }, 550);
+});
+['pointerup','pointercancel','pointerleave','pointermove'].forEach(t => document.addEventListener(t, e => {
+  if(t === 'pointermove' && !(Math.abs(e.movementX) > 6 || Math.abs(e.movementY) > 6)) return;
+  clearTimeout(pressTimer);
+}));
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, t = todayStr();
+  if(f.id === 'habitForm'){
+    const name = f.elements.name.value.trim(); if(!name) return;
+    const type = f.elements.type.value;
+    const target = Math.min(7, Math.max(1, parseInt(f.elements.target.value) || 1));
+    state.habits.push({id:uid(), name, type, target:type === 'weekly' ? target : 1, tap:parseInt(f.elements.tap.value) || 60, slot:freeSlot(), created:t});
+    save(); showToast(`Added ${name}`, false);
+  }else if(f.id === 'habitEdit'){
+    const h = state.habits.find(x => x.id === f.dataset.id); if(!h) return;
+    const name = f.elements.name.value.trim(); if(!name) return;
+    withUndo(`Saved ${name}`, () => {
+      h.name = name; h.type = f.elements.type.value;
+      h.target = h.type === 'weekly' ? Math.min(7, Math.max(1, parseInt(f.elements.target.value) || 1)) : 1;
+      h.tap = parseInt(f.elements.tap.value) || 60;
+    });
+    closeDialog();
+  }else if(f.id === 'mediaForm'){
+    const kind = f.dataset.kind, title = f.elements.title.value.trim(); if(!title) return;
+    const date = f.elements.date.value || t, review = f.elements.review.value.trim();
+    const rating = parseInt((f.querySelector('input[name=rating]:checked') || {}).value) || 0;
+    let newId = null;
+    withUndo(f.dataset.entry ? `Saved "${title}"` : `Logged "${title}"`, () => {
+      if(f.dataset.entry){
+        const m = state.media.find(x => x.id === f.dataset.entry);
+        if(m){ if(m.title !== title){ delete m.cover; delete m.coverTried; } Object.assign(m, {title, date, review, rating}); newId = m.id; }
+      }else{
+        if(kind === 'album'){
+          const wk = weekStart(date);
+          state.media = state.media.filter(x => !(x.kind === 'album' && weekStart(x.date) === wk));
+        }
+        const entry = {id:uid(), kind, title, date, review, rating, at:Date.now()};
+        if(f.dataset.cover) entry.cover = f.dataset.cover;
+        state.media.push(entry); newId = entry.id;
+        if(f.dataset.want) state.wants = state.wants.filter(x => x.id !== f.dataset.want);
+        if(f.dataset.reading) state.reading = state.reading.filter(x => x.id !== f.dataset.reading);
+        if(f.dataset.show) state.shows = state.shows.filter(x => x.id !== f.dataset.show);
+      }
+    });
+    closeDialog();
+    if(newId) fetchCover(newId, kind);
+  }else if(f.id === 'pageForm'){
+    const r = state.reading.find(x => x.id === f.dataset.id); if(!r) return;
+    let page = Math.max(0, parseInt(f.elements.page.value) || 0);
+    if(r.pages) page = Math.min(page, r.pages);
+    withUndo(`On page ${page} of ${r.title}`, () => { r.page = page; });
+    closeDialog();
+  }else if(f.id === 'readForm'){
+    const title = f.elements.title.value.trim(); if(!title) return;
+    const item = {id:uid(), title, pages:parseInt(f.elements.pages.value) || 0, page:0, started:t};
+    state.reading.unshift(item); save(); fetchCover(item.id, 'book');
+  }else if(f.id === 'wantForm'){
+    const title = f.elements.title.value.trim(); if(!title) return;
+    const item = {id:uid(), kind:ui.wantKind, title, added:t};
+    state.wants.unshift(item); save(); fetchCover(item.id, ui.wantKind);
+  }else if(f.id === 'syncCfgForm'){
+    const pasted = f.elements.url.value.match(/#sync=([^&\s]+)/);     // a setup link pasted into the URL box
+    if(pasted){
+      try{ const c = JSON.parse(atob(decodeURIComponent(pasted[1]))); f.elements.url.value = c.url; f.elements.key.value = c.key; }
+      catch(e){ showToast("That setup link didn't work. Copy it again from your other device.", false); return; }
+    }
+    const url = f.elements.url.value.trim().replace(/\/+$/, ''), key = f.elements.key.value.trim();
+    if(!/^https:\/\/[^\s/]+$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(url)){ showToast('The Project URL should look like https://abcd.supabase.co', false); return; }
+    if(!key){ showToast('Add the publishable key too, or paste a setup link into the first box.', false); return; }
+    S.url = url; S.key = key; S.error = null; saveSync();
+  }else if(f.id === 'syncEmailForm'){
+    const email = f.elements.email.value.trim(); if(!email) return;
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    authPost('/auth/v1/otp', {email, create_user:true}).then(() => {
+      ui.syncStep = 'code'; ui.syncEmail = email; S.email = email; S.error = null; saveSync(); render();
+      const c = document.getElementById('syncCode'); if(c) c.focus();
+      showToast('Code sent. Check your email.', false);
+    }).catch(e => {
+      btn.disabled = false;
+      showToast(/not authori[sz]ed/i.test(e.message) ? 'Supabase only emails addresses on your project team. Use the email you signed up with.' : 'Couldn\'t send the code: ' + e.message, false);
+    });
+    return;
+  }else if(f.id === 'syncCodeForm'){
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    verifySignIn(f.elements.code.value).then(() => {
+      ui.syncStep = null; render(); showToast('Signed in. Syncing…', false); syncNow();
+    }).catch(e => { btn.disabled = false; showToast('Sign-in failed: ' + e.message, false); });
+    return;
+  }else if(f.id === 'showForm'){
+    addShow(f); return;
+  }else if(f.id === 'showEdit'){
+    const s = state.shows.find(x => x.id === f.dataset.id); if(!s) return;
+    const title = f.elements.title.value.trim(); if(!title) return;
+    const episodes = Math.max(0, parseInt(f.elements.episodes.value) || 0);
+    withUndo(`Saved ${title}`, () => {
+      if(s.title !== title){ delete s.coverTried; }
+      if(episodes !== s.episodes) s.seasons = s.seasons && s.seasons.reduce((a,b) => a+b, 0) === episodes ? s.seasons : [];
+      Object.assign(s, {title, episodes, runtime:Math.max(0, parseInt(f.elements.runtime.value) || 0),
+        watched:Math.min(Math.max(0, parseInt(f.elements.watched.value) || 0), episodes || Infinity)});
+    });
+    closeDialog();
+  }else if(f.id === 'episodeForm'){
+    const s = state.shows.find(x => x.id === f.dataset.id); if(!s) return;
+    let n;
+    if(f.elements.season){
+      const si = parseInt(f.elements.season.value) || 0;
+      n = s.seasons.slice(0, si).reduce((a,b) => a+b, 0) + Math.min(Math.max(0, parseInt(f.elements.ep.value) || 0), s.seasons[si]);
+    }else n = parseInt(f.elements.watched.value) || 0;
+    closeDialog();
+    if(setWatched(s, n)) return;
+  }else if(f.id === 'planForm'){
+    const text = f.elements.text.value.trim(); if(!text) return;
+    state.plans.push({id:uid(), date:ui.selDate, text}); save();
+  }
+  render();
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.edit && ui.ed){
+    const k = el.dataset.edit, v = parseFloat(el.value);
+    ui.ed.edits[k] = k === 'zoom' ? v / 100 : v;
+    if(ADJUST_KEYS.includes(k)) ui.ed.edits.filter = ui.ed.edits.filter === 'none' ? 'none' : ui.ed.edits.filter;
+    const o = document.getElementById('out-' + k); if(o) o.textContent = k === 'zoom' ? Math.round(v) + '%' : v;
+    drawPreview(); return;
+  }
+  if(el.id === 'goalIn'){ const g = parseInt(el.value); if(g > 0){ state.photoGoal = Math.min(200, g); save(); } return; }
+  if(el.dataset.calc){
+    const v = parseFloat(el.value);
+    if(el.dataset.calc === 'quick') ui.quick.val = v;
+    else{ const s = state.shows.find(x => x.id === el.dataset.calc); if(s){ s.calcVal = v; save(); } }
+    refreshCalc(el.dataset.calc);
+  }else if(el.id === 'qEps' || el.id === 'qMins'){
+    ui.quick[el.id === 'qEps' ? 'eps' : 'mins'] = el.value;
+    refreshCalc('quick');
+  }
+});
+
+document.addEventListener('change', e => {
+  if(e.target.matches('#habitForm select[name=type]')) document.getElementById('targetWrap').hidden = e.target.value !== 'weekly';
+});
+
+// Follow the system's light/dark setting when set to "Match system".
+darkQuery.addEventListener('change', () => { if(prefs.mode === 'auto'){ applyTheme(); render(); } });
+// Switch theme at midnight, and when the Mac wakes or the app comes back into view.
+function dayCheck(){ if(ui.lastDay !== todayStr()){ applyTheme(); render(); } }
+setInterval(dayCheck, 30000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) dayCheck(); });
+
+/* ---------- start ---------- */
+ensureSlots();
+emptyPhotoTrash();
+reconcilePhotos();
+readHash();
+ui.selDate = todayStr();
+ui.calMonth = fmt(new Date(parse(todayStr()).getFullYear(), parse(todayStr()).getMonth(), 1));
+applyTheme();
+render();
+if(ui.startToast) showToast(ui.startToast, false);
+if(signedIn()) syncNow();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
