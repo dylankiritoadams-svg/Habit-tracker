@@ -1,4 +1,4 @@
-const CACHE = 'habits-v8';
+const CACHE = 'habits-v9';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 // Fonts and cover images rarely change, so they come from the cache first.
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'covers.openlibrary.org', 'static.tvmaze.com'];

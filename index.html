@@ -1705,16 +1705,23 @@ function syncCard(){
       </form>`;
   }else if(!signedIn()){
     body = ui.syncStep === 'code'
-      ? `<p class="small" style="margin:6px 0 10px">We emailed <strong>${esc(ui.syncEmail)}</strong>. Type the 6-digit code, or paste the sign-in link from the email (press and hold the link, then Copy).</p>
+      ? `<p class="small" style="margin:6px 0 10px">We emailed <strong>${esc(ui.syncEmail)}</strong>. Don't open the link: right-click "Sign in" and choose Copy Link (on iPhone, press and hold it, then Copy), and paste it here.</p>
         <form id="syncCodeForm" class="formrow"><label class="vh" for="syncCode">Code or sign-in link</label>
           <input id="syncCode" name="code" required autocomplete="one-time-code" placeholder="123456, or paste the link" style="flex:1;min-width:200px">
           <button class="btn" type="submit">Sign in</button></form>
         <button type="button" class="textbtn sm" data-act="syncrestart">Use a different email</button>`
       : `${S.error ? `<p class="small" style="margin:6px 0 0;color:var(--danger)">${esc(S.error)}</p>` : ''}
-        <p class="muted small" style="margin:6px 0 10px">Sign in with the email address you use for Supabase. We'll email you a code.</p>
-        <form id="syncEmailForm" class="formrow"><label class="vh" for="syncEmail">Email</label>
+        <p class="muted small" style="margin:6px 0 10px">Sign in with your email and password.</p>
+        <form id="syncPwForm" class="formrow">
+          <label class="vh" for="syncPwEmail">Email</label>
+          <input id="syncPwEmail" name="email" type="email" required autocomplete="username" value="${esc(S.email || '')}" placeholder="you@example.com" style="flex:1 1 200px;min-width:0">
+          <label class="vh" for="syncPw">Password</label>
+          <input id="syncPw" name="password" type="password" required autocomplete="current-password" placeholder="Password" style="flex:1 1 160px;min-width:0">
+          <button class="btn" type="submit">Sign in</button></form>
+        <p class="muted small" style="margin:14px 0 8px">No password yet? Get a one-time sign-in link by email instead. Supabase only sends a few of these an hour.</p>
+        <form id="syncEmailForm" class="formrow"><label class="vh" for="syncEmail">Email for a sign-in link</label>
           <input id="syncEmail" name="email" type="email" required autocomplete="email" value="${esc(S.email || '')}" placeholder="you@example.com" style="flex:1;min-width:200px">
-          <button class="btn" type="submit">Email me a code</button></form>
+          <button class="btn alt" type="submit">Email me a link</button></form>
         <button type="button" class="textbtn sm" data-act="syncforget">Change project</button>`;
   }else{
     body = `<p class="small" style="margin:6px 0 0">Signed in as <strong>${esc(S.email || '')}</strong>.</p>
@@ -1724,6 +1731,11 @@ function syncCard(){
         <button type="button" class="btn alt sm" data-act="copylink">Copy setup link</button>
         <button type="button" class="btn alt sm" data-act="syncout">Sign out</button>
       </div>
+      <form id="syncSetPwForm" class="formrow" style="margin-top:14px;align-items:flex-end">
+        <input type="email" name="username" autocomplete="username" value="${esc(S.email || '')}" hidden>
+        <label class="field" style="margin:0;flex:1 1 220px"><span>Password for signing in on your other devices (8+ characters)</span>
+          <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn alt" type="submit">Save password</button></form>
       <label class="field" style="margin:12px 0 0"><span>Setup link for your other devices: open it there, then sign in</span><input id="setupLink" readonly value="${esc(setupLink())}"></label>`;
   }
   return `<section class="card" id="syncCard"><h2>Sync across devices</h2>${body}
@@ -2357,11 +2369,30 @@ document.addEventListener('submit', e => {
     authPost('/auth/v1/otp', {email, create_user:true}).then(() => {
       ui.syncStep = 'code'; ui.syncEmail = email; S.email = email; S.error = null; saveSync(); render();
       const c = document.getElementById('syncCode'); if(c) c.focus();
-      showToast('Code sent. Check your email.', false);
+      showToast('Sent. Check your email.', false);
     }).catch(e => {
       btn.disabled = false;
-      showToast(/not authori[sz]ed/i.test(e.message) ? 'Supabase only emails addresses on your project team. Use the email you signed up with.' : 'Couldn\'t send the code: ' + e.message, false);
+      showToast(/not authori[sz]ed/i.test(e.message) ? 'Supabase only emails addresses on your project team. Use the email you signed up with.'
+        : /rate limit/i.test(e.message) ? 'Supabase has sent its limit of sign-in emails for now. Try again in an hour, or sign in with a password.'
+        : 'Couldn\'t send the email: ' + e.message, false);
     });
+    return;
+  }else if(f.id === 'syncPwForm'){
+    const email = f.elements.email.value.trim(), password = f.elements.password.value; if(!email || !password) return;
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    authPost('/auth/v1/token?grant_type=password', {email, password}).then(j => {
+      setSession(j); S.email = email; saveSync(); render(); showToast('Signed in. Syncing…', false); syncNow();
+    }).catch(e => {
+      btn.disabled = false;
+      showToast(/invalid login|invalid_credentials/i.test(e.message) ? "That email and password don't match. If you haven't set a password yet, use an email link." : 'Sign-in failed: ' + e.message, false);
+    });
+    return;
+  }else if(f.id === 'syncSetPwForm'){
+    const password = f.elements.password.value; if(password.length < 8) return;
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    sb('/auth/v1/user', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password})}).then(() => {
+      f.reset(); btn.disabled = false; showToast('Password saved. Use it to sign in on your other devices.', false);
+    }).catch(e => { btn.disabled = false; showToast("Couldn't save the password: " + e.message, false); });
     return;
   }else if(f.id === 'syncCodeForm'){
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
